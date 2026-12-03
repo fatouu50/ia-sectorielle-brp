@@ -1,66 +1,155 @@
 # Stockage et remaniement des conteneurs (BRP)
 
-Projet IA sectorielle, M2 IAMD, Université de Djibouti
+Projet du cours **IA sectorielle – Secteur portuaire**, Master 2 Intelligence Artificielle et Modélisation des Données (IAMD), Université de Djibouti.
 
-## Sujet
-Block Relocation Problem : on récupère des conteneurs empilés dans une baie dans un ordre imposé, et on cherche à faire le moins de remaniements possible (un remaniement = déplacer un conteneur qui bloque).
+## Contexte
+
+Dans le parc d'un terminal à conteneurs, les conteneurs sont empilés et la grue ne peut prendre que celui du dessus. Quand le conteneur qui doit partir se trouve sous d'autres conteneurs, il faut d'abord déplacer ceux du dessus. Chacun de ces déplacements est un **remaniement** : un mouvement de grue improductif, qui coûte du temps et du carburant, et fait attendre les camions.
+
+Le **Block Relocation Problem (BRP)**, aussi appelé Container Relocation Problem, consiste à sortir tous les conteneurs d'une baie dans un ordre imposé, en décidant où reposer chaque conteneur déplacé, avec **le moins de remaniements possible**. C'est un problème NP-difficile (Caserta, Schwarze et Voß, 2012).
+
+## Objectifs
+
+| Niveau | Contenu |
+| --- | --- |
+| 1. Socle | Heuristiques sur toutes les classes d'instances de référence, comparées à la référence publiée et à la borne inférieure |
+| 2. Approfondissement | Méthode exacte sur les petites instances, borne inférieure améliorée, heuristiques de la littérature, métaheuristique |
+| 3. Intelligence artificielle | Apprentissage d'une règle de remaniement à partir des décisions des meilleures méthodes |
+| 4. Valorisation | Application de démonstration (Streamlit) et traduction des résultats en temps de grue |
+
+## Équipe
+
+| Membre | GitHub |
+| --- | --- |
+| Fatouma Soubere Mahamoud | [@fatouu50](https://github.com/fatouu50) |
+| Kadiga Ali | [@Kadiga-ali](https://github.com/Kadiga-ali) |
+| Madina Ali | [@madina-ali09](https://github.com/madina-ali09) |
+| Mako Mohamed Aden | [@Mani26368](https://github.com/Mani26368) |
 
 ## Données
-Instances benchmark de Caserta, Schwarze et Voß (2012), les mêmes que dans le TP 4b.
-Source : https://github.com/marcocaserta/BRP
 
-- `data/caserta/` : 883 instances. Le nom `dataN-W-k.dat` veut dire N niveaux remplis, W piles, instance n° k. Hauteur max H = N + 2.
-- `data/reference/` : résultats publiés par Caserta, qui servent de référence pour comparer.
+Instances de référence de Caserta, Schwarze et Voß, publiées sur [github.com/marcocaserta/BRP](https://github.com/marcocaserta/BRP). Ce sont les mêmes instances que celles du TP 4b.
 
-Format d'un fichier : la 1re ligne donne `W n` (nombre de piles, nombre de conteneurs), puis une ligne par pile : nombre de conteneurs, puis leurs numéros du bas vers le haut. Plus le numéro est petit, plus le conteneur sort tôt.
+- `data/caserta/` : 883 fichiers, soit 22 classes de 40 instances et 3 fichiers complémentaires.
+- `data/reference/` : nombre de remaniements obtenu par Caserta pour chaque instance (méthode du corridor, résultats révisés en 2017).
 
-## Structure
-- `data/` : instances et résultats de référence
-- `notebooks/` : exploration et tests
-- `src/` : code des méthodes
-- `results/` : résultats et graphiques
-- `rapport/` : rapport et support de soutenance
+Le fichier `dataN-W-k.dat` décrit l'instance n° k avec N niveaux remplis et W piles. La hauteur maximale d'une pile est H = N + 2.
+
+Format : la première ligne donne `W n` (nombre de piles, nombre de conteneurs). Chaque ligne suivante décrit une pile : le nombre de conteneurs, puis leurs numéros du bas vers le haut. Le numéro donne l'ordre de sortie : 1 sort en premier.
+
+## Structure du dépôt
+
+```
+ia-sectorielle-brp/
+├── data/
+│   ├── caserta/      instances de référence (ne pas modifier)
+│   └── reference/    résultats publiés par Caserta
+├── notebooks/        exploration, expériences, notebook final
+├── src/              code des méthodes
+├── results/          tableaux et figures produits par le code
+├── rapport/          rapport et support de soutenance
+├── requirements.txt
+└── README.md
+```
+
+## Installation
+
+```bash
+git clone https://github.com/fatouu50/ia-sectorielle-brp.git
+cd ia-sectorielle-brp
+pip install -r requirements.txt
+```
 
 ## Avancement
 
 ### Phase 0 – Mise en place
-- [x] Création du dépôt GitHub et de la structure des dossiers
-- [x] Téléchargement des instances Caserta et des résultats de référence
-- [ ] Environnement Python (requirements.txt installé, notebook qui s'ouvre)
+- [x] Dépôt GitHub et structure des dossiers
+- [x] Instances de Caserta et résultats de référence
+- [x] Accès au dépôt pour les quatre membres
+- [ ] Environnement Python et dépendances
+- [ ] Organisation du code en modules dans `src/`
+- [ ] Tests automatiques (`pytest`)
+- [ ] Issues GitHub pour toutes les phases
 
-### Phase 1 – Comprendre les données
-- [ ] Fonction de lecture d'une instance (fichier → baie + hauteur H)
-- [ ] Inventaire des instances : nombre par groupe (niveaux × piles)
-- [ ] Affichage graphique d'une baie (conteneurs bloquants en évidence)
-- [ ] Lecture des résultats de référence de Caserta
-- [ ] Choix des groupes d'instances étudiés dans le projet
+### Phase 1 – Documentation et état de l'art
+- [x] Espace de documentation de l'équipe (sujet, problème, données, méthodes, littérature, plan)
+- [x] Fiche de lecture de la thèse de N. Kassabian (2022)
+- [ ] Fiches de lecture des articles prioritaires
+- [ ] Synthèse de l'état de l'art (chapitre 2 du rapport)
+- [ ] Questions de cadrage posées à l'enseignante
 
-### Phase 2 – Les outils de base
-- [ ] Simulateur : sortir tous les conteneurs avec une règle de choix de pile
-- [ ] Vérificateur : contrôler qu'une solution respecte les règles (pile pleine, bon conteneur, aucun oubli)
-- [ ] Borne inférieure : nombre de conteneurs bloquants
-- [ ] Tableau de comparaison automatique (méthode × instance)
+### Phase 2 – Données
+- [ ] Lecture des fichiers d'instances
+- [ ] Vérification de la cohérence des fichiers
+- [ ] Statistiques par classe d'instances
+- [ ] Visualisation d'une baie
+- [ ] Rattachement des résultats de référence
+- [ ] Choix des classes étudiées
 
-### Phase 3 – Heuristiques simples
-- [ ] Règle naïve (première pile libre), qui sert de point de départ
-- [ ] Règle min-max (vue en séance 4a)
-- [ ] Résultats et écart à la référence pour ces deux règles
+### Phase 3 – Outils de base
+- [ ] Simulateur (version restreinte)
+- [ ] Vérificateur de solutions
+- [ ] Borne inférieure simple et borne améliorée
+- [ ] Mesure des temps de calcul
+- [ ] Tableau de comparaison automatique
+- [ ] Tests des outils
 
-### Phase 4 – Méthodes améliorées
-- [ ] Piste 1 : min-max randomisé, meilleur de K essais
-- [ ] Piste 2 : méthode pilote (anticipation avec min-max)
-- [ ] Piste 3 : recherche en faisceau (beam search)
-- [ ] Réglage des paramètres (K, probabilité p, largeur du faisceau k)
+### Phase 4 – Heuristiques constructives
+- [ ] Règle naïve
+- [ ] Règle min-max
+- [ ] Lowest Position
+- [ ] Reshuffle Index
+- [ ] ENAR (Kim et Hong, 2006)
+- [ ] Étude des règles de départage
+- [ ] Comparaison sur toutes les classes
 
-### Phase 5 – Évaluation
-- [ ] Lancement de toutes les méthodes sur les groupes choisis
-- [ ] Mesure du temps de calcul de chaque méthode
-- [ ] Comparaison avec la borne inférieure et avec la référence de Caserta
-- [ ] Graphiques (remaniements et temps par méthode et par taille d'instance)
-- [ ] Lien avec le terminal : ce que ces gains représentent en mouvements de grue
+### Phase 5 – Méthodes avancées
+- [ ] Min-max randomisé
+- [ ] Méthode pilote
+- [ ] Recherche en faisceau (beam search)
+- [ ] Métaheuristique
+- [ ] Méthode exacte sur les petites classes
+- [ ] Écart des heuristiques à l'optimum
 
-### Phase 6 – Livrables
-- [ ] Nettoyage du code (src/) et notebook final exécuté du début à la fin
+### Phase 6 – Intelligence artificielle
+- [ ] Génération du jeu d'apprentissage
+- [ ] Variables décrivant les piles candidates
+- [ ] Entraînement du modèle
+- [ ] Intégration du modèle comme règle de remaniement
+- [ ] Comparaison et test de généralisation
+- [ ] Interprétation du modèle
+
+### Phase 7 – Expérimentation et analyse
+- [ ] Protocole expérimental
+- [ ] Exécution de toutes les méthodes
+- [ ] Indicateurs : remaniements, écarts, temps
+- [ ] Tests statistiques
+- [ ] Analyse de sensibilité et passage à l'échelle
+- [ ] Figures finales
+
+### Phase 8 – Valorisation
+- [ ] Application Streamlit
+- [ ] Traduction des remaniements en temps de grue
+- [ ] Lien avec le stockage à l'arrivée
+
+### Phase 9 – Livrables
+- [ ] Code nettoyé et notebook final reproductible
 - [ ] Rapport
 - [ ] Support de soutenance
-- [ ] Soutenance
+- [ ] Répétitions de la soutenance
+
+## Organisation du travail
+
+- Chaque tâche fait l'objet d'une issue GitHub assignée à un membre.
+- Chaque membre travaille sur sa propre branche et ouvre une pull request, relue par un autre membre avant fusion.
+- Une tâche terminée est cochée dans ce README et son issue est fermée.
+- Les fichiers de `data/` ne sont jamais modifiés.
+- Tous les résultats sont produits par le code du dépôt.
+
+## Références principales
+
+- Caserta, M., Schwarze, S., & Voß, S. (2012). A mathematical formulation and complexity considerations for the blocks relocation problem. *European Journal of Operational Research*, 219(1), 96–104.
+- Caserta, M., Voß, S., & Sniedovich, M. (2011). Applying the corridor method to a blocks relocation problem. *OR Spectrum*, 33(4), 915–929.
+- Bacci, T., Mattia, S., & Ventura, P. (2019). The bounded beam search algorithm for the block relocation problem. *Computers & Operations Research*, 103, 252–264.
+- Tricoire, F., Scagnetti, J., & Beham, A. (2018). New insights on the block relocation problem. *Computers & Operations Research*, 89, 127–139.
+- Kassabian, N. (2022). *Optimisation du stockage des conteneurs dans un terminal portuaire*. Thèse de doctorat, Université de Haute-Alsace.
