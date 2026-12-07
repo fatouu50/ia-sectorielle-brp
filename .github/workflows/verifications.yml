@@ -1,0 +1,47 @@
+name: Vérifications
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install ruff
+      - name: Analyse du code Python
+        run: ruff check --select E9,F src/ notebooks/
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt pytest
+      - name: Lancement des tests
+        run: |
+          pytest -q || code=$?
+          if [ "${code:-0}" -eq 5 ]; then echo "Aucun test pour l'instant"; exit 0; fi
+          exit ${code:-0}
+
+  donnees-intactes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Vérifier que data/ n'est pas modifié
+        run: |
+          modifies=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- data/)
+          if [ -n "$modifies" ]; then
+            echo "Les fichiers suivants de data/ ont été modifiés :"
+            echo "$modifies"
+            exit 1
+          fi
+          echo "data/ est intact"
