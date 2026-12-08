@@ -63,6 +63,13 @@ def _minimum(pile):
     return min(pile) if pile else float("inf")
 
 
+def choisir_pile_naive(baie, i, c, H):
+    """Règle naïve : la première pile (de gauche à droite) qui a de la place."""
+    for j in range(len(baie)):
+        if j != i and len(baie[j]) < H:
+            return j
+
+
 def choisir_pile_minmax(baie, i, c, H):
     cand = [j for j in range(len(baie)) if j != i and len(baie[j]) < H]
     sures = [j for j in cand if _minimum(baie[j]) > c]
@@ -108,37 +115,47 @@ def _sortir(b):
     return None
 
 
-def faisceau(baie, H, k=LARGEUR_FAISCEAU):
-    """Recherche en faisceau : on garde les k meilleurs états à chaque étape."""
+def faisceau_mouvements(baie, H, k=LARGEUR_FAISCEAU):
+    """Recherche en faisceau : on garde les k meilleurs états à chaque étape.
+
+    Renvoie la liste des remaniements de la meilleure solution trouvée,
+    sous la forme [(pile_depart, pile_arrivee), ...] (piles numérotées à partir de 0).
+    """
     b0 = [list(p) for p in baie]
     i0 = _sortir(b0)
     if i0 is None:
-        return 0
-    front = [(b0, i0, 0)]
+        return []
+    front = [(b0, i0, ())]
     meilleure = None
     while front:
         enfants = {}
-        for b, i, g in front:
+        for b, i, mv in front:
             for j in range(len(b)):
                 if j == i or len(b[j]) >= H:
                     continue
                 nb = [list(p) for p in b]
                 nb[j].append(nb[i].pop())
                 ni = _sortir(nb)
-                ng = g + 1
+                nmv = mv + ((i, j),)
+                ng = len(nmv)
                 if ni is None:
-                    if meilleure is None or ng < meilleure:
-                        meilleure = ng
+                    if meilleure is None or ng < len(meilleure):
+                        meilleure = nmv
                     continue
-                if meilleure is not None and ng + borne_inferieure(nb) >= meilleure:
+                if meilleure is not None and ng + borne_inferieure(nb) >= len(meilleure):
                     continue
                 cle = tuple(map(tuple, nb))
                 note = (ng + resoudre(nb, H, choisir_pile_minmax), borne_inferieure(nb))
                 if cle not in enfants or note < enfants[cle][0]:
-                    enfants[cle] = (note, nb, ni, ng)
+                    enfants[cle] = (note, nb, ni, nmv)
         best = sorted(enfants.values(), key=lambda e: e[0])[:k]
-        front = [(nb, ni, ng) for _, nb, ni, ng in best]
-    return meilleure
+        front = [(nb, ni, nmv) for _, nb, ni, nmv in best]
+    return list(meilleure)
+
+
+def faisceau(baie, H, k=LARGEUR_FAISCEAU):
+    """Recherche en faisceau : nombre de remaniements de la meilleure solution trouvée."""
+    return len(faisceau_mouvements(baie, H, k=k))
 
 
 METHODES = {

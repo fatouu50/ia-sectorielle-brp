@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Démo BRP en direct</title>
+<meta name="claude:search" content="Démonstration animée du problème de remaniement de conteneurs (BRP) dans un parc à conteneurs. On choisit une baie réelle et une méthode, puis une grue de parc sort les conteneurs un par un : la règle naïve et une méthode avancée tournent côte à côte, avec les compteurs de remaniements et de minutes de grue. Ressemble à une simulation de portique de parc, aux couleurs rouge et violet.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan : rouge et violet du projet, fond lilas très clair. Mise en page : commandes, deux parcs côte à côte, bilan. */
+:root{--sky1:#241838;--sky2:#3a2142;--rouge:#e0364f;--violet:#9a6ce0;--nuit:#8f7bb5;--bg:#150d22;--panel:#1f1530;--ink:#f3ecfa;--muted:#b3a3c6;--line:#3a2a54;--ok:#4cd08a;--sol:#3a2a54;--soft:#2a1d40;--font-d:'Fraunces',Georgia,serif;--font-b:'Inter',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:15px;line-height:1.45}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1120px;margin:0 auto;padding:22px 16px 40px}
+.kick{margin:0;font-size:12px;letter-spacing:.07em;text-transform:uppercase;font-weight:600;color:var(--violet)}
+h1{font-family:var(--font-d);font-weight:600;font-size:clamp(26px,4vw,38px);line-height:1.1;margin:6px 0 8px;text-wrap:balance}
+.lede{margin:0;max-width:700px;color:var(--muted)}
+.lede b{color:var(--ink);font-weight:600}
+</style>
+<div class="wrap">
+<header>
+<p class="kick">IA sectorielle · Groupe 1 · BRP</p>
+<h1>La grue du parc, en direct</h1>
+<p class="lede">Un camion vient chercher les conteneurs dans l'ordre : le <b>1</b>, puis le <b>2</b>, et ainsi de suite. Quand un conteneur est coincé sous un autre, la grue doit le déplacer. Ce mouvement ne livre rien : c'est un <b>remaniement</b>. Les deux parcs ci-dessous partent de la même baie réelle.</p>
+</header>
+
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;margin:22px 0 14px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.ctl label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
+.ctl select{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:150px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+button{font:inherit;font-size:14px;font-weight:600;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:9px 14px;cursor:pointer}
+button:hover{border-color:var(--violet)}
+button.go{background:var(--rouge);border-color:var(--rouge);color:#fff}
+button.go:hover{filter:brightness(1.08)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+</style>
+<section class="ctl" aria-label="Commandes">
+<label for="inst">Baie de départ<select id="inst"></select></label>
+<label for="meth">Comparer la règle naïve à<select id="meth"><option value="minmax">Min-max</option><option value="pilote">Pilote</option><option value="faisceau" selected>Faisceau</option></select></label>
+<label for="speed">Vitesse<select id="speed"><option value="1">Normale</option><option value="3" selected>Rapide</option><option value="8">Très rapide</option></select></label>
+<div class="btns">
+<button id="bgo" class="go" type="button">Lancer</button>
+<button id="bstep" type="button">Pas à pas</button>
+<button id="bend" type="button">Résultat final</button>
+<button id="brst" type="button">Recommencer</button>
+<button id="bpres" type="button" aria-pressed="false">Mode présentation</button>
+</div>
+</section>
+
+<style>
+.leg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin:0 0 14px;font-size:12.5px;color:var(--muted)}
+.leg .bar{display:inline-block;width:110px;height:10px;border-radius:5px;background:linear-gradient(90deg,#c8203c,#6d3fb8);vertical-align:-1px;margin:0 6px}
+.leg i{display:inline-block;width:14px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px;background:#8a2d7a}
+.leg i.b{box-shadow:0 0 0 2.5px var(--ink) inset}
+.leg i.t{box-shadow:0 0 0 2.5px var(--ok) inset}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:820px){.duo{grid-template-columns:1fr}}
+.pan{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;min-width:0}
+.pan h2{margin:0 0 2px;font-family:var(--font-d);font-weight:600;font-size:20px}
+.pan.best h2{color:var(--rouge)}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.stat div{background:var(--soft);border-radius:9px;padding:7px 9px;min-width:0}
+.stat small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.stat b{display:block;font-family:var(--font-d);font-weight:600;font-size:22px;font-variant-numeric:tabular-nums;line-height:1.15}
+.stat .main b{color:var(--rouge)}
+.say{min-height:6.2em;margin:6px 0 4px;font-size:13.5px;color:var(--ink)}
+.say b{display:block;font-weight:600}
+.say .why{display:block;margin-top:3px;color:var(--muted);font-size:12.5px}
+.yard{width:100%;overflow:hidden}
+.yard svg{display:block;width:100%;height:auto}
+@media (max-width:520px){.stat{grid-template-columns:repeat(2,1fr)}}
+</style>
+<p class="leg" aria-hidden="false"><span>Couleur : sort bientôt<span class="bar"></span>sort tard</span><span><i class="b"></i>conteneur bloquant</span><span><i class="t"></i>prochain à sortir</span></p>
+<div class="duo">
+<section class="pan" id="pA"><h2>Règle naïve</h2><p class="lede" style="font-size:13px">Pose le conteneur déplacé sur la première pile libre.</p>
+<div class="stat"><div class="main"><small>Remaniements</small><b data-k="moves">0</b></div><div><small>Sortis</small><b data-k="out">0</b></div><div><small>Bloquants</small><b data-k="blk">0</b></div><div><small>Grue</small><b data-k="min">0 min</b></div></div>
+<div class="say" data-k="say" aria-live="polite"></div>
+<div class="yard"><svg role="img" aria-label="Parc géré avec la règle naïve"></svg></div></section>
+<section class="pan best" id="pB"><h2 id="tB">Faisceau</h2><p class="lede" style="font-size:13px" id="dB"></p>
+<div class="stat"><div class="main"><small>Remaniements</small><b data-k="moves">0</b></div><div><small>Sortis</small><b data-k="out">0</b></div><div><small>Bloquants</small><b data-k="blk">0</b></div><div><small>Grue</small><b data-k="min">0 min</b></div></div>
+<div class="say" data-k="say" aria-live="polite"></div>
+<div class="yard"><svg role="img" aria-label="Parc géré avec la méthode choisie"></svg></div></section>
+</div>
+
+<section class="chartbox" aria-label="Courbe des remaniements"><h2>Remaniements cumulés</h2><p>Plus la courbe monte lentement, moins la grue travaille pour rien.</p><svg id="chart" viewBox="0 0 640 230" role="img" aria-label="Courbes du nombre de remaniements selon le nombre de conteneurs sortis"></svg></section>
+<style>
+.bilan{margin-top:16px;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:var(--panel);display:none}
+.bilan.on{display:block;border-color:var(--rouge);box-shadow:0 0 0 3px color-mix(in srgb,var(--rouge) 18%,transparent)}
+.bilan h3{margin:0 0 6px;font-family:var(--font-d);font-size:20px}
+.bilan p{margin:4px 0;max-width:760px}
+.bilan b{color:var(--rouge);font-variant-numeric:tabular-nums}
+.note{margin-top:16px;font-size:12.5px;color:var(--muted);max-width:780px}
+</style>
+<section class="bilan" id="bilan" aria-live="polite"><h3>Bilan</h3><div class="tiles" id="tiles"></div><p id="bt"></p><p id="bn"></p></section>
+<p class="note">Les baies sont des instances réelles de Caserta, Schwarze et Voß (niveaux remplis - piles - numéro). Les mouvements de chaque méthode sont calculés ici, dans la page, avec le même principe que notre code Python. La durée d'un mouvement de grue (2 minutes) est une hypothèse, pas une mesure.</p>
+</div>
+
+<style>
+.chartbox{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.chartbox h2{margin:0;font-family:var(--font-d);font-size:20px;font-weight:600}
+.chartbox p{margin:2px 0 6px;font-size:13px;color:var(--muted)}
+.chartbox svg{display:block;width:100%;height:auto;max-height:250px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 10px}
+.tiles div{background:var(--soft);border-radius:10px;padding:10px 12px}
+.tiles small{display:block;font-size:12px;color:var(--muted)}
+.tiles b{display:block;font-family:var(--font-d);font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink)}
+.tiles .ok{background:color-mix(in srgb,var(--ok) 16%,var(--panel));box-shadow:0 0 0 2px var(--ok) inset}
+.tiles .ok b{color:var(--ok)}
+@media (max-width:560px){.tiles{grid-template-columns:1fr}}
+body.pres .stat b{font-size:28px}
+.stat b{white-space:nowrap}
+body.pres .say{font-size:18px;min-height:7em}
+body.pres .say .why{font-size:15px}
+body.pres .pan h2{font-size:26px}
+body.pres .note,body.pres header .lede,body.pres .pan>.lede{display:none}
+body.pres .wrap{max-width:1360px}
+body.pres .tiles b{font-size:44px}
+</style>
+<script>
+function clone(b){return b.map(p=>p.slice());}
+function borneInf(b){let t=0;for(const p of b){let m=Infinity;for(const c of p){if(c>m)t++;else m=c;}}return t;}
+function minPile(p){let m=Infinity;for(const c of p)if(c<m)m=c;return m;}
+function plusPetit(b){let m=Infinity;for(const p of b)for(const c of p)if(c<m)m=c;return m;}
+function pileDe(b,c){for(let k=0;k<b.length;k++)if(b[k].includes(c))return k;return -1;}
+function reste(b){let n=0;for(const p of b)n+=p.length;return n;}
+function choixNaif(b,i,c,H){for(let j=0;j<b.length;j++)if(j!==i&&b[j].length<H)return j;return -1;}
+function choixMinMax(b,i,c,H){
+  let cand=[];for(let j=0;j<b.length;j++)if(j!==i&&b[j].length<H)cand.push(j);
+  let sures=cand.filter(j=>minPile(b[j])>c),best=cand[0],bv;
+  if(sures.length){best=sures[0];bv=minPile(b[best]);for(const j of sures){const v=minPile(b[j]);if(v<bv){bv=v;best=j;}}return best;}
+  bv=minPile(b[best]);for(const j of cand){const v=minPile(b[j]);if(v>bv){bv=v;best=j;}}return best;
+}
+function compter(b0,H,choix){
+  const b=clone(b0);let n=0;
+  while(reste(b)>0){const cible=plusPetit(b),i=pileDe(b,cible);
+    while(b[i][b[i].length-1]!==cible){const c=b[i][b[i].length-1],j=choix(b,i,c,H);b[j].push(b[i].pop());n++;}
+    b[i].pop();}
+  return n;
+}
+function choixPilote(b,i,c,H){
+  let best=-1,bv=Infinity;
+  for(let j=0;j<b.length;j++){if(j===i||b[j].length>=H)continue;if(best<0)best=j;
+    const cp=clone(b);cp[j].push(cp[i].pop());
+    const v=1+compter(cp,H,choixMinMax);
+    if(v<bv){bv=v;best=j;}}
+  return best;
+}
+function sortir(b){
+  while(reste(b)>0){const cible=plusPetit(b),k=pileDe(b,cible);
+    if(b[k][b[k].length-1]!==cible)return k;
+    b[k].pop();}
+  return null;
+}
+function faisceau(b0,H,k){
+  const bb=clone(b0),i0=sortir(bb);if(i0===null)return [];
+  let front=[{b:bb,i:i0,mv:[]}],meilleure=null;
+  while(front.length){
+    const enf=new Map();
+    for(const e of front){
+      for(let j=0;j<e.b.length;j++){
+        if(j===e.i||e.b[j].length>=H)continue;
+        const nb=clone(e.b);nb[j].push(nb[e.i].pop());
+        const ni=sortir(nb),nmv=e.mv.concat([[e.i,j]]);
+        if(ni===null){if(meilleure===null||nmv.length<meilleure.length)meilleure=nmv;continue;}
+        if(meilleure!==null&&nmv.length+borneInf(nb)>=meilleure.length)continue;
+        const cle=nb.map(p=>p.join(',')).join('|');
+        const note=[nmv.length+compter(nb,H,choixMinMax),borneInf(nb)];
+        const old=enf.get(cle);
+        if(!old||note[0]<old.note[0]||(note[0]===old.note[0]&&note[1]<old.note[1]))enf.set(cle,{note,b:nb,i:ni,mv:nmv});
+      }
+    }
+    const arr=[...enf.values()].sort((a,b)=>a.note[0]-b.note[0]||a.note[1]-b.note[1]).slice(0,k);
+    front=arr.map(e=>({b:e.b,i:e.i,mv:e.mv}));
+  }
+  return meilleure;
+}
+/* Transforme une règle ou une liste de mouvements en suite d'événements : {t:'m',i,j,c} ou {t:'x',i,c} */
+function evenementsRegle(b0,H,choix){
+  const b=clone(b0),ev=[];
+  while(reste(b)>0){const cible=plusPetit(b),i=pileDe(b,cible);
+    while(b[i][b[i].length-1]!==cible){const c=b[i][b[i].length-1],j=choix(b,i,c,H);b[j].push(b[i].pop());ev.push({t:'m',i,j,c});}
+    b[i].pop();ev.push({t:'x',i,c:cible});}
+  return ev;
+}
+function evenementsMouvements(b0,H,mv){
+  const b=clone(b0),ev=[];
+  function sorties(){while(reste(b)>0){const cible=plusPetit(b),k=pileDe(b,cible);if(b[k][b[k].length-1]!==cible)return;b[k].pop();ev.push({t:'x',i:k,c:cible});}}
+  sorties();
+  for(const [i,j] of mv){const c=b[i][b[i].length-1];b[j].push(b[i].pop());ev.push({t:'m',i,j,c});sorties();}
+  return ev;
+}
+function calculer(methode,b,H){
+  if(methode==='naive')return evenementsRegle(b,H,choixNaif);
+  if(methode==='minmax')return evenementsRegle(b,H,choixMinMax);
+  if(methode==='pilote')return evenementsRegle(b,H,choixPilote);
+  if(methode==='faisceau')return evenementsMouvements(b,H,faisceau(b,H,10));
+  throw new Error('méthode inconnue');
+}
+if(typeof module!=='undefined')module.exports={calculer,borneInf,clone};
+
+</script>
+<script>
+const INSTANCES={"3-8-14":{"piles":[[18,8,4],[9,12,22],[5,24,21],[15,11,3],[10,6,20],[19,1,23],[7,17,14],[13,2,16]],"H":5,"borne":9,"ref":12},"5-8-1":{"piles":[[20,22,18,26,16],[33,5,29,36,3],[25,37,14,9,27],[30,17,39,35,4],[11,19,10,21,38],[13,23,40,24,15],[6,28,32,7,8],[1,34,12,31,2]],"H":7,"borne":23,"ref":25},"5-10-1":{"piles":[[49,18,29,46,10],[8,25,31,24,45],[50,47,7,43,5],[11,48,32,9,41],[38,39,20,17,23],[14,15,1,16,19],[3,26,28,21,4],[12,27,13,22,6],[30,37,42,34,40],[2,33,36,35,44]],"H":7,"borne":30,"ref":35},"6-6-1":{"piles":[[27,11,31,19,10,15],[25,34,22,5,36,7],[16,9,4,24,2,29],[8,6,18,32,26,30],[35,28,14,3,33,23],[20,13,1,17,21,12]],"H":8,"borne":17,"ref":30},"6-10-1":{"piles":[[4,57,44,35,7,30],[55,27,26,53,45,34],[15,19,22,25,10,8],[46,58,12,59,56,21],[6,14,47,51,1,13],[52,41,2,16,39,40],[36,29,9,24,49,50],[11,54,38,31,37,33],[23,28,43,3,42,18],[20,32,5,17,48,60]],"H":8,"borne":38,"ref":50},"10-6-1":{"piles":[[20,27,23,54,30,28,7,48,10,36],[45,16,1,38,35,39,53,5,49,56],[22,13,26,44,6,15,14,12,9,32],[34,37,18,19,4,60,11,25,59,52],[31,58,24,41,17,8,51,33,46,40],[42,43,21,3,55,2,50,29,57,47]],"H":12,"borne":41,"ref":95},"10-10-1":{"piles":[[14,37,3,90,46,31,79,43,32,68],[78,25,48,81,59,23,47,89,83,88],[1,24,77,35,69,42,66,17,16,72],[60,7,53,26,76,75,51,94,92,86],[61,41,58,50,67,80,39,28,45,33],[65,63,85,55,57,27,19,4,18,29],[15,87,62,97,93,5,98,34,36,95],[30,12,11,8,9,22,10,91,20,64],[2,84,96,56,71,49,13,21,52,6],[82,44,74,40,73,100,54,99,38,70]],"H":12,"borne":71,"ref":110}};
+const DUREE_MIN=2;
+const NOMS={naive:'Règle naïve',minmax:'Min-max',pilote:'Pilote',faisceau:'Faisceau'};
+const DESC={minmax:'Pose le conteneur sur la pile où il gênera le moins les sorties suivantes.',pilote:'Essaie chaque pile possible, regarde la suite avec min-max, et garde la meilleure.',faisceau:'Garde les 10 meilleures pistes à chaque étape et suit la plus courte.'};
+const LIBELLES={'3-8-14':'3-8-14 · 24 conteneurs (la baie du TP)','5-8-1':'5-8-1 · 40 conteneurs','5-10-1':'5-10-1 · 50 conteneurs','6-6-1':'6-6-1 · 36 conteneurs','6-10-1':'6-10-1 · 60 conteneurs','10-6-1':'10-6-1 · 60 conteneurs','10-10-1':'10-10-1 · 100 conteneurs'};
+const NS='http://www.w3.org/2000/svg';
+const CANCEL={};
+const ctrl={paused:false,speed:3};
+const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+const ease=(k)=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+function mk(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function melange(c,N){const k=N>1?(c-1)/(N-1):0;const a=[200,32,60],b=[109,63,184];return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')+')';}
+
+class Yard{
+ constructor(root){this.root=root;this.svg=root.querySelector('svg');this.alive=0;this.events=[];this.looping=false;this.stepNow=false;}
+ q(k){return this.root.querySelector('[data-k="'+k+'"]');}
+ setup(inst,events,methode){
+  this.methode=methode;this.sw=0;
+  this.alive++;this.inst=inst;this.events=events;this.idx=0;this.done=false;this.looping=false;this.stepNow=false;
+  this.total=inst.piles.flat().length;this.N=this.total;this.nP=inst.piles.length;this.H=inst.H;
+  this.cw=46;this.ch=28;this.bw=42;this.bh=24;this.left=16;this.top=100;
+  this.pEnd=this.left+this.nP*this.cw;this.Wv=this.pEnd+128;this.ground=this.top+this.H*this.ch;this.Hv=this.ground+24;
+  this.piles=inst.piles.map(p=>p.slice());this.moves=0;this.out=0;this.carried=null;this.truckReady=Promise.resolve();
+  this.carryY=this.top-36;this.tx=this.left+this.nP*this.cw/2;this.sy=this.carryY;
+  this.build();this.stats();this.say('Prêt. Appuie sur « Lancer ».');
+ }
+ px(p){return this.left+p*this.cw+this.cw/2;}
+ slotY(l){return this.ground-(l+1)*this.ch+2;}
+ build(){
+  const s=this.svg;s.replaceChildren();s.setAttribute('viewBox','0 0 '+this.Wv+' '+this.Hv);
+  const gid='sky'+this.root.id,df=mk('defs',{},s),lg=mk('linearGradient',{id:gid,x1:0,y1:0,x2:0,y2:1},df);
+  mk('stop',{offset:'0%',style:'stop-color:var(--sky1)'},lg);mk('stop',{offset:'100%',style:'stop-color:var(--sky2)'},lg);
+  mk('rect',{x:0,y:0,width:this.Wv,height:this.ground,fill:'url(#'+gid+')'},s);
+  mk('circle',{cx:this.Wv-46,cy:58,r:15,fill:'#f4b24a',opacity:.55},s);
+  mk('ellipse',{cx:this.Wv*.38,cy:62,rx:34,ry:7,fill:'#fff',opacity:.5},s);mk('ellipse',{cx:this.Wv*.38+20,cy:57,rx:22,ry:6,fill:'#fff',opacity:.5},s);
+  mk('ellipse',{cx:this.Wv*.78,cy:74,rx:28,ry:6,fill:'#fff',opacity:.4},s);
+  mk('rect',{x:0,y:this.ground-12,width:this.Wv,height:12,fill:'#6f9fd6',opacity:.28},s);
+  for(let w=0;w<this.Wv;w+=34)mk('path',{d:'M'+w+' '+(this.ground-6)+' q8 -4 17 0 t17 0',fill:'none',stroke:'#fff','stroke-width':1,opacity:.45},s);
+  mk('rect',{x:0,y:this.ground,width:this.Wv,height:this.Hv-this.ground,fill:'var(--sol)',opacity:.85},s);
+  for(let p=0;p<this.nP;p++){
+   for(let l=0;l<this.H;l++)mk('rect',{x:this.left+p*this.cw+2,y:this.slotY(l),width:this.bw,height:this.bh,rx:3,fill:'none',stroke:'var(--line)','stroke-dasharray':'3 3'},s);
+   const t=mk('text',{x:this.px(p),y:this.ground+15,'text-anchor':'middle','font-size':11,fill:'var(--muted)'},s);t.textContent=p+1;
+  }
+  mk('rect',{x:this.left-12,y:24,width:this.Wv-this.left-2,height:6,rx:3,fill:'var(--nuit)'},s);
+  mk('rect',{x:this.left-12,y:24,width:6,height:this.ground-24,fill:'var(--nuit)',opacity:.85},s);
+  mk('rect',{x:this.pEnd+4,y:24,width:6,height:this.ground-24,fill:'var(--nuit)',opacity:.85},s);
+  this.truck=mk('g',{},s);
+  const tx0=this.pEnd+30;
+  mk('rect',{x:tx0,y:this.ground-8,width:62,height:6,rx:2,fill:'#59506b'},this.truck);
+  mk('rect',{x:tx0+62,y:this.ground-24,width:24,height:20,rx:3,fill:'var(--violet)'},this.truck);
+  mk('rect',{x:tx0+74,y:this.ground-21,width:10,height:8,rx:1.5,fill:'#cfe3ff',opacity:.9},this.truck);
+  for(const wx of [tx0+10,tx0+40,tx0+72])mk('circle',{cx:wx,cy:this.ground-2,r:5,fill:'#241632',stroke:'var(--panel)','stroke-width':1.5},this.truck);
+  this.truckX=tx0+4;this.truckY=this.ground-8-this.bh-1;
+  this.cont=new Map();
+  this.cg=mk('g',{},s);
+  this.inst.piles.forEach((pile,p)=>pile.forEach((c,l)=>this.addC(c,this.left+p*this.cw+2,this.slotY(l))));
+  this.tro=mk('g',{},s);
+  this.rTro=mk('rect',{width:30,height:14,rx:3,fill:'var(--rouge)'},this.tro);
+  this.rCab=mk('line',{stroke:'var(--ink)','stroke-width':1.6},this.tro);
+  this.rSpr=mk('rect',{width:36,height:6,rx:2,fill:'var(--rouge)'},this.tro);
+  this.crane();this.styles();
+ }
+ addC(c,x,y){
+  const g=mk('g',{transform:'translate('+x+','+y+')'},this.cg);
+  mk('rect',{width:this.bw,height:this.bh,rx:3,fill:melange(c,this.N)},g);
+  for(const lx of [7,13,29,35])mk('line',{x1:lx,x2:lx,y1:5,y2:this.bh-5,stroke:'#fff','stroke-width':1,opacity:.16},g);
+  mk('rect',{x:1,y:1,width:this.bw-2,height:4,rx:2,fill:'#fff',opacity:.22},g);
+  mk('rect',{x:1,y:this.bh-5,width:this.bw-2,height:4,rx:2,fill:'#000',opacity:.16},g);
+  const t=mk('text',{x:this.bw/2,y:this.bh/2+4.2,'text-anchor':'middle','font-size':12,'font-weight':600,fill:'#fff'},g);t.textContent=c;
+  g.dataset.c=c;this.cont.set(c,g);return g;
+ }
+ crane(){
+  this.rTro.setAttribute('x',this.tx-15);this.rTro.setAttribute('y',19);
+  this.rCab.setAttribute('x1',this.tx);this.rCab.setAttribute('x2',this.tx+(this.sw||0));this.rCab.setAttribute('y1',33);this.rCab.setAttribute('y2',this.sy);
+  this.rSpr.setAttribute('x',this.tx+(this.sw||0)-18);this.rSpr.setAttribute('y',this.sy);
+  if(this.carried){this.carried.setAttribute('transform','translate('+(this.tx+(this.sw||0)-this.bw/2)+','+(this.sy+6)+')');}
+ }
+ styles(){
+  let cible=Infinity;for(const p of this.piles)for(const c of p)if(c<cible)cible=c;
+  if(this.carried)cible=Math.min(cible,+this.carried.dataset.c);
+  let blk=0;
+  for(const p of this.piles){let m=Infinity;for(const c of p){const g=this.cont.get(c),r=g.firstChild;
+    const b=c>m;if(b)blk++;if(c<m)m=c;
+    if(c===cible){r.setAttribute('stroke','var(--ok)');r.setAttribute('stroke-width',3.2);}
+    else if(b){r.setAttribute('stroke','var(--ink)');r.setAttribute('stroke-width',2.6);}
+    else{r.setAttribute('stroke','none');r.setAttribute('stroke-width',0);}}}
+  this.blk=blk;
+ }
+ stats(){
+  this.q('moves').textContent=this.moves;this.q('out').textContent=this.out+'/'+this.total;
+  this.q('blk').textContent=this.blk??0;this.q('min').textContent=(this.moves*DUREE_MIN)+' min';
+  if(typeof courant!=='undefined'&&courant)drawChart();
+ }
+ say(t,why){this.q('say').innerHTML='<b>'+t+'</b>'+(why?'<span class="why">Pourquoi : '+why+'</span>':'');}
+ tween(ms,f,a){
+  const self=this;
+  return new Promise((res,rej)=>{
+   let t=0,last=performance.now();const total=Math.max(30,ms/ctrl.speed);
+   function frame(now){
+    if(a!==self.alive){rej(CANCEL);return;}
+    if(ctrl.paused&&!self.stepNow){last=now;requestAnimationFrame(frame);return;}
+    t+=now-last;last=now;const k=Math.min(1,t/total);f(ease(k));
+    if(k<1)requestAnimationFrame(frame);else res();
+   }
+   requestAnimationFrame(frame);
+  });
+ }
+ goX(x,a){const x0=this.tx;if(Math.abs(x-x0)<.5)return Promise.resolve();return this.tween(150+Math.abs(x-x0)*2.2,(k)=>{this.tx=x0+(x-x0)*k;this.sw=-Math.sign(x-x0)*Math.sin(k*Math.PI)*5;this.crane();},a);}
+ goY(y,a){const y0=this.sy;if(Math.abs(y-y0)<.5)return Promise.resolve();return this.tween(130+Math.abs(y-y0)*3.6,(k)=>{this.sy=y0+(y-y0)*k;this.crane();},a);}
+ async prendre(i,a){
+  const l=this.piles[i].length-1,c=this.piles[i][l];
+  await this.goX(this.px(i),a);await this.goY(this.slotY(l)-6,a);
+  this.piles[i].pop();this.carried=this.cont.get(c);this.cg.appendChild(this.carried);this.styles();this.stats();
+  await this.goY(this.carryY,a);return c;
+ }
+ async doMove(e,a){
+  this.say('Le conteneur '+e.c+' bloque un conteneur plus urgent. On le déplace de la pile '+(e.i+1)+' vers la pile '+(e.j+1)+'.',raison(this.methode,this.piles,e));
+  const bg=this.cont.get(e.c);
+  await this.tween(650,(k)=>{bg.style.opacity=.4+.6*Math.abs(Math.cos(k*Math.PI*3));},a);bg.style.opacity=1;
+  await this.prendre(e.i,a);
+  await this.goX(this.px(e.j),a);
+  const l=this.piles[e.j].length;await this.goY(this.slotY(l)-6,a);
+  this.piles[e.j].push(e.c);this.carried=null;this.moves++;this.styles();this.stats();
+ }
+ async doExit(e,a){
+  this.say('Le conteneur '+e.c+' est libre : il part sur le camion.');
+  const c=await this.prendre(e.i,a);
+  await this.goX(this.truckX+this.bw/2,a);
+  await this.truckReady;if(a!==this.alive)throw CANCEL;
+  await this.goY(this.truckY-6,a);
+  const g=this.carried;this.carried=null;this.out++;this.styles();this.stats();
+  this.truckReady=this.depart(g,a).catch(()=>{});
+ }
+ async depart(g,a){
+  const base=[this.truckX,this.truckY];
+  await this.tween(750,(k)=>{const dx=k*170;this.truck.setAttribute('transform','translate('+dx+',0)');g.setAttribute('transform','translate('+(base[0]+dx)+','+base[1]+')');},a);
+  g.remove();this.cont.delete(+g.dataset.c);
+  this.truck.setAttribute('transform','translate(0,0)');
+ }
+ async loop(){
+  if(this.looping||this.done)return;this.looping=true;const a=this.alive;
+  try{
+   while(this.idx<this.events.length){
+    while(ctrl.paused&&!this.stepNow){if(a!==this.alive)throw CANCEL;await sleep(60);}
+    if(a!==this.alive)throw CANCEL;
+    const e=this.events[this.idx++];
+    if(e.t==='m')await this.doMove(e,a);else await this.doExit(e,a);
+    this.stepNow=false;
+   }
+   await this.truckReady;
+   this.looping=false;this.done=true;this.say('Terminé : '+this.moves+' remaniements.');this.crane();aTermine();
+  }catch(err){this.looping=false;if(err!==CANCEL)console.error(err);}
+ }
+ finir(){
+  this.alive++;this.looping=false;
+  this.moves=this.events.filter(e=>e.t==='m').length;this.out=this.total;this.piles=this.piles.map(()=>[]);this.blk=0;
+  this.cg.replaceChildren();this.cont.clear();this.carried=null;this.tx=this.left+this.nP*this.cw/2;this.sy=this.carryY;this.crane();
+  this.done=true;this.idx=this.events.length;this.stats();this.say('Terminé : '+this.moves+' remaniements.');
+ }
+}
+
+const A=new Yard(document.getElementById('pA')),B=new Yard(document.getElementById('pB'));
+const $=(id)=>document.getElementById(id);
+let courant=null;
+function nbMoves(ev){return ev.filter(e=>e.t==='m').length;}
+function charger(){
+  ctrl.paused=false;$('bgo').textContent='Lancer';
+  const nom=$('inst').value,m=$('meth').value,inst=INSTANCES[nom];
+  $('tB').textContent=NOMS[m];$('dB').textContent=DESC[m];
+  $('bilan').classList.remove('on');
+  A.alive++;B.alive++;A.say('Calcul des solutions…');B.say('Calcul des solutions…');
+  ['bgo','bstep','bend'].forEach(i=>$(i).disabled=true);
+  setTimeout(()=>{
+    const evA=calculer('naive',inst.piles,inst.H),evB=calculer(m,inst.piles,inst.H);
+    courant={nom,m,inst,mA:nbMoves(evA),mB:nbMoves(evB),sA:serie(evA),sB:serie(evB)};
+    A.setup(inst,evA,'naive');B.setup(inst,evB,m);drawChart();
+    ctrl.paused=true;
+    ['bgo','bstep','bend'].forEach(i=>$(i).disabled=false);
+  },40);
+}
+function aTermine(){
+  if(!(A.done&&B.done)||!courant)return;
+  const c=courant,evites=c.mA-c.mB;
+  const pct=c.mA?Math.round(evites/c.mA*100):0;
+  $('tiles').innerHTML='<div><small>Mouvements évités</small><b id="t1">0</b></div><div class="ok"><small>Minutes de grue économisées</small><b id="t2">0</b></div><div><small>Remaniements en moins</small><b id="t3">0</b></div>';
+  compteur($('t1'),evites,'');compteur($('t2'),evites*DUREE_MIN,' min');compteur($('t3'),pct,' %');
+  $('bt').innerHTML='Sur la baie <b>'+c.nom+'</b>, la règle naïve fait <b>'+c.mA+'</b> remaniements et '+NOMS[c.m].toLowerCase()+' en fait <b>'+c.mB+'</b>. Cela fait <b>'+evites+'</b> mouvements de grue évités, soit <b>'+(evites*DUREE_MIN)+' minutes</b> de grue (à '+DUREE_MIN+' minutes par mouvement, hypothèse).';
+  $('bn').innerHTML='Pour repère : au moins <b>'+c.inst.borne+'</b> remaniements sont obligatoires (un par conteneur bloquant au départ)'+(c.inst.ref!=null?', et la méthode publiée par Caserta en fait <b>'+c.inst.ref+'</b>':'')+'.';
+  $('bilan').classList.add('on');
+}
+function serie(ev){const s=[0];let m=0;for(const e of ev){if(e.t==='m')m++;else s.push(m);}return s;}
+function compteur(el,val,suf){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=val+suf;return;}
+  const t0=performance.now();(function f(n){const k=Math.min(1,(n-t0)/900);el.textContent=Math.round(val*(1-Math.pow(1-k,3)))+suf;if(k<1)requestAnimationFrame(f);})(t0);
+}
+function raison(m,piles,e){
+  const c=e.c,j=e.j,P=piles[j];
+  if(m==='naive')return 'la règle naïve le pose sur la première pile qui a de la place : la pile '+(j+1)+'.';
+  const mn=P.length?Math.min(...P):Infinity;
+  let s;
+  if(!P.length)s='la pile '+(j+1)+' est vide, il n\'y gênera personne.';
+  else if(mn>c)s='sur la pile '+(j+1)+', tous les conteneurs sortent après le '+c+' : il ne bloquera personne.';
+  else if(m==='minmax')s='aucune pile n\'est sans risque. La pile '+(j+1)+' est celle où le prochain à sortir ('+mn+') est le plus tardif.';
+  else s='ce choix peut coûter un remaniement plus tard, mais vu la suite, c\'est le meilleur total trouvé.';
+  if(m==='pilote')s+=' Le pilote a essayé chaque pile et gardé la plus courte.';
+  if(m==='faisceau')s+=' Le faisceau a suivi 10 pistes en parallèle et gardé la meilleure.';
+  return s;
+}
+function drawChart(){
+  const s=document.getElementById('chart');if(!s||!courant)return;
+  const W=640,H=230,l=44,r=110,tp=16,b=34,tot=A.total||1,ymax=Math.max(courant.mA,courant.mB,1);
+  const X=(o)=>l+o/tot*(W-l-r),Y=(v)=>H-b-v/ymax*(H-tp-b);
+  let h='';
+  for(let i=0;i<=4;i++){const v=Math.round(ymax*i/4),y=Y(v);h+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(l-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+v+'</text>';}
+  h+='<text x="'+l+'" y="'+(H-10)+'" font-size="11" fill="var(--muted)">0</text><text x="'+(W-r)+'" y="'+(H-10)+'" text-anchor="end" font-size="11" fill="var(--muted)">'+tot+' conteneurs sortis</text>';
+  const ends=[];
+  for(const [y,sr,col,nom,dash] of [[A,courant.sA,'var(--muted)','Naïve',true],[B,courant.sB,'var(--rouge)',NOMS[courant.m],false]]){
+    const pts=sr.slice(0,y.out+1).map((v,o)=>X(o)+','+Y(v));pts.push(X(y.out)+','+Y(y.moves));
+    h+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+col+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"'+(dash?' stroke-dasharray="6 4"':'')+'/>';
+    h+='<circle cx="'+X(y.out)+'" cy="'+Y(y.moves)+'" r="4.5" fill="'+col+'" stroke="var(--panel)" stroke-width="2"/>';
+    ends.push({x:X(y.out),y:Y(y.moves),t:nom+' '+y.moves});
+  }
+  ends.sort((p,q)=>p.y-q.y);if(ends[1].y-ends[0].y<14)ends[1].y=ends[0].y+14;
+  for(const e of ends)h+='<text x="'+(e.x+9)+'" y="'+(e.y+4)+'" font-size="12" font-weight="600" fill="var(--ink)">'+e.t+'</text>';
+  s.innerHTML=h;
+}
+$('bpres').onclick=()=>{const on=document.body.classList.toggle('pres');$('bpres').setAttribute('aria-pressed',on);$('bpres').textContent=on?'Quitter le mode présentation':'Mode présentation';};
+function lancer(){ctrl.paused=false;$('bgo').textContent='Pause';A.loop();B.loop();}
+$('bgo').onclick=()=>{
+  if(!courant)return;
+  if(A.done&&B.done){charger();return;}
+  if(!ctrl.paused&&(A.looping||B.looping)){ctrl.paused=true;$('bgo').textContent='Reprendre';}
+  else lancer();
+};
+$('bstep').onclick=()=>{if(!courant)return;ctrl.paused=true;$('bgo').textContent='Reprendre';[A,B].forEach(y=>{if(!y.done){y.stepNow=true;y.loop();}});};
+$('bend').onclick=()=>{if(!courant)return;ctrl.paused=false;A.finir();B.finir();$('bgo').textContent='Lancer';aTermine();};
+$('brst').onclick=charger;
+$('inst').onchange=charger;$('meth').onchange=charger;
+$('speed').onchange=()=>{ctrl.speed=+$('speed').value;};
+for(const n of Object.keys(INSTANCES)){const o=document.createElement('option');o.value=n;o.textContent=LIBELLES[n]||n;$('inst').appendChild(o);}
+$('inst').value='3-8-14';ctrl.speed=+$('speed').value;
+charger();
+</script>
+</body>
+</html>
