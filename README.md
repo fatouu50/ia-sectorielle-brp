@@ -103,6 +103,8 @@ streamlit run app/app_brp.py
 
 **Plan B, sans Python** : `demo/index.html` est la version animée autonome. On l'ouvre directement dans un navigateur, sans rien installer (utile si l'ordinateur de la classe n'a pas Python). Elle calcule elle-même les mouvements, en JavaScript, avec le même principe que notre code.
 
+**Photo de fond de l'application** (`app/fond_parc.jpg`, redimensionnée à 1920 px) : « Cranes in the harbour during night time », par Martin Magnemyr sur Pexels — https://www.pexels.com/photo/cranes-in-the-harbour-during-night-time-5221699/ — licence Pexels (https://www.pexels.com/license/) : utilisation et modification libres, crédit non obligatoire mais indiqué en bas de l'application.
+
 ## Avancement
 
 ### Phase 0 – Mise en place
