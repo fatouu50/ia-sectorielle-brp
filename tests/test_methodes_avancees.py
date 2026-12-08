@@ -18,3 +18,10 @@ def test_ordre_des_methodes():
     mm = M.METHODES["minmax"](baie, H)
     fa = M.faisceau(baie, H, k=5)
     assert b <= fa <= mm
+
+
+def test_largeur_faisceau():
+    baie, H = M.lire_instance("5-8-1")
+    assert M.faisceau(baie, H) == M.faisceau(baie, H, k=M.LARGEUR_FAISCEAU)
+    lignes = M.traiter("5-8-1", k=3)
+    assert [m for _, m, _, _ in lignes] == list(M.METHODES)

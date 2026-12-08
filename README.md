@@ -46,6 +46,9 @@ ia-sectorielle-brp/
 │   └── reference/    résultats publiés par Caserta
 ├── notebooks/        exploration, expériences, notebook final
 ├── src/              code des méthodes
+├── tests/            tests automatiques (pytest)
+├── app/              application Streamlit de démonstration
+├── demo/             page animée autonome (sans installation)
 ├── results/          tableaux et figures produits par le code
 ├── rapport/          rapport et support de soutenance
 ├── requirements.txt
@@ -85,6 +88,20 @@ Notebooks (à lancer depuis le dossier `notebooks/`) :
 
 La durée d'un mouvement de grue (2 minutes, avec 1 et 3 minutes pour comparer)
 est une **hypothèse**, pas une mesure.
+
+## Démonstration
+
+Application de démonstration pour la soutenance :
+
+```bash
+pip install -r requirements.txt
+streamlit run app/app_brp.py
+```
+
+- Page **Démonstration** : on choisit une baie (la baie du TP, 3-8-14, est proposée en premier), une méthode à comparer à la règle naïve, et la durée d'un mouvement de grue (1, 2 ou 3 minutes, une hypothèse). Les mouvements sont calculés par notre code Python (`src/deroule.py`), puis la grue les rejoue en animation, avec les deux parcs côte à côte, les compteurs, la courbe et le bilan.
+- Page **Résultats** : tableaux et graphiques lus dans `results/` (totaux par méthode, comparaison à la référence de Caserta, gain en temps de grue, effet de la largeur du faisceau).
+
+**Plan B, sans Python** : `demo/index.html` est la version animée autonome. On l'ouvre directement dans un navigateur, sans rien installer (utile si l'ordinateur de la classe n'a pas Python). Elle calcule elle-même les mouvements, en JavaScript, avec le même principe que notre code.
 
 ## Avancement
 
@@ -154,7 +171,7 @@ est une **hypothèse**, pas une mesure.
 - [ ] Figures finales
 
 ### Phase 8 – Valorisation
-- [ ] Application Streamlit
+- [x] Application Streamlit
 - [x] Traduction des remaniements en temps de grue
 - [ ] Lien avec le stockage à l'arrivée
 
