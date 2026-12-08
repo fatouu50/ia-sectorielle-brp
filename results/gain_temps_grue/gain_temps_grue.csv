@@ -1,0 +1,6 @@
+methode,remaniements,evites_vs_ref,reduction_pct,minutes_gagnees_1min,minutes_gagnees_2min,minutes_gagnees_3min,temps_calcul_s
+naive,37467,0,0.0,0,0,0,0.0
+minmax,15655,21812,58.2,21812,43624,65436,0.04
+randomisation,14914,22553,60.2,22553,45106,67659,13.37
+pilote,13933,23534,62.8,23534,47068,70602,15.34
+faisceau,13564,23903,63.8,23903,47806,71709,147.48

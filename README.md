@@ -60,6 +60,32 @@ cd ia-sectorielle-brp
 pip install -r requirements.txt
 ```
 
+## Utilisation
+
+```bash
+# 1. Lancer les méthodes (min-max, randomisation, pilote, faisceau) sur les instances choisies
+python src/methodes_avancees.py results/instances_choisies.csv resultats.csv
+
+# 2. Calculer le gain en temps de grue à partir d'un tableau de résultats
+python src/temps_grue.py results/resultats_finaux.csv results/gain_temps_grue
+
+# 3. Lancer les tests
+pytest -q
+```
+
+Format du tableau de résultats : `instance,methode,remaniements,temps_calcul_s`
+(une ligne par instance et par méthode). Le fichier `results/resultats_finaux.csv`
+contient les 240 instances choisies et les cinq méthodes (naïve, min-max,
+randomisation, pilote, faisceau).
+
+Notebooks (à lancer depuis le dossier `notebooks/`) :
+- `grandes_instances_methodes_simples.ipynb` : choix des grandes instances, règles naïve et min-max ;
+- `methodes_avancees.ipynb` : méthodes avancées (randomisation, pilote, faisceau), résultats sur les 240 instances et temps de calcul (lit `results/resultats_finaux.csv`, ne relance pas les 240 instances) ;
+- `gain_temps_grue.ipynb` : traduction des remaniements évités en temps de grue.
+
+La durée d'un mouvement de grue (2 minutes, avec 1 et 3 minutes pour comparer)
+est une **hypothèse**, pas une mesure.
+
 ## Avancement
 
 ### Phase 0 – Mise en place
@@ -95,8 +121,8 @@ pip install -r requirements.txt
 - [ ] Tests des outils
 
 ### Phase 4 – Heuristiques constructives
-- [ ] Règle naïve
-- [ ] Règle min-max
+- [x] Règle naïve
+- [x] Règle min-max
 - [ ] Lowest Position
 - [ ] Reshuffle Index
 - [ ] ENAR (Kim et Hong, 2006)
@@ -104,9 +130,9 @@ pip install -r requirements.txt
 - [ ] Comparaison sur toutes les classes
 
 ### Phase 5 – Méthodes avancées
-- [ ] Min-max randomisé
-- [ ] Méthode pilote
-- [ ] Recherche en faisceau (beam search)
+- [x] Min-max randomisé
+- [x] Méthode pilote
+- [x] Recherche en faisceau (beam search)
 - [ ] Métaheuristique
 - [ ] Méthode exacte sur les petites classes
 - [ ] Écart des heuristiques à l'optimum
@@ -129,7 +155,7 @@ pip install -r requirements.txt
 
 ### Phase 8 – Valorisation
 - [ ] Application Streamlit
-- [ ] Traduction des remaniements en temps de grue
+- [x] Traduction des remaniements en temps de grue
 - [ ] Lien avec le stockage à l'arrivée
 
 ### Phase 9 – Livrables
