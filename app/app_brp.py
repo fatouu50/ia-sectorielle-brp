@@ -48,7 +48,32 @@ COULEURS = {
 }
 ORDRE_CLASSES = ["6-6", "5-8", "5-10", "6-10", "10-6", "10-10"]
 
-st.set_page_config(page_title="BRP – la grue du parc", layout="wide")
+st.set_page_config(page_title="BRP – la grue du parc", layout="wide", initial_sidebar_state="collapsed")
+
+# Mise en page : pas de barre latérale, marges réduites, polices de demo/index.html
+# (Fraunces pour les titres, Inter pour le texte, chargées depuis Google Fonts).
+STYLE = """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap');
+[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"],
+[data-testid="stExpandSidebarButton"], [data-testid="stSidebarNav"] {display: none !important;}
+[data-testid="stHeader"] {display: none !important;}
+[data-testid="stMainBlockContainer"], .block-container {
+    padding-top: 0.8rem !important; padding-bottom: 1rem !important;
+    padding-left: 1rem !important; padding-right: 1rem !important; max-width: 100% !important;
+}
+html, body, .stApp, .stMarkdown, .stCaption, label, input, textarea, button, table,
+[data-testid="stMetricLabel"], [data-testid="stMetricDelta"], [data-baseweb="select"],
+[data-baseweb="tab"], [data-testid="stWidgetLabel"] {font-family: 'Inter', system-ui, sans-serif;}
+h1, h2, h3, h4, [data-testid="stMetricValue"] {font-family: 'Fraunces', Georgia, serif !important; font-weight: 600 !important;}
+[data-testid="stMetricValue"] {font-size: 2.1rem;}
+[data-testid="stMetricLabel"] p {white-space: normal !important; overflow: visible !important; text-overflow: clip !important;}
+.titre-demo {font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 1.45rem; margin: 0 0 .1rem;}
+.st-key-entete_demo {max-width: 1088px; margin: 0 auto;}
+.intro-demo {color: #b3a3c6; font-size: .92rem; margin: 0 0 .4rem; max-width: 900px;}
+</style>
+"""
+st.markdown(STYLE, unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------- données
@@ -114,46 +139,50 @@ def lire_csv(nom):
 # ---------------------------------------------------------------- page Démonstration
 
 def page_demonstration():
-    st.title("La grue du parc, en direct")
-    st.write(
-        "On choisit une baie réelle et une méthode. Notre code Python calcule les mouvements "
-        "de la grue pour la règle naïve et pour la méthode choisie, puis l'animation les rejoue "
-        "côte à côte."
-    )
+    # Haut de page centré sur la même largeur que la page animée (comme demo/index.html).
+    with st.container(key="entete_demo"):
+        st.markdown(
+            '<p class="titre-demo">La grue du parc, en direct</p>'
+            "<p class='intro-demo'>Un camion vient chercher les conteneurs dans l'ordre : le 1, puis le 2, "
+            "et ainsi de suite. Quand un conteneur est coincé sous un autre, la grue doit le déplacer : "
+            "c'est un <b>remaniement</b>. Notre code Python calcule les mouvements de la règle naïve et de "
+            "la méthode choisie ; l'animation les rejoue côte à côte.</p>",
+            unsafe_allow_html=True)
 
-    c1, c2, c3 = st.columns([2, 1.3, 1.3])
-    instance = c1.selectbox("Baie de départ", liste_instances(), format_func=libelle)
-    methode = c2.selectbox("Comparer la règle naïve à", ["faisceau", "pilote", "minmax"],
-                           format_func=lambda m: NOMS[m])
-    duree = c3.radio("Durée d'un mouvement de grue (hypothèse)", [1, 2, 3], index=1,
-                     format_func=lambda d: f"{d} min", horizontal=True)
-    st.caption("La durée d'un mouvement de grue n'est pas une mesure : c'est une hypothèse, "
-               "pour traduire les remaniements en minutes.")
+        c1, c2, c3 = st.columns([2, 1.3, 1.3])
+        instance = c1.selectbox("Baie de départ", liste_instances(), format_func=libelle)
+        methode = c2.selectbox("Comparer la règle naïve à", ["faisceau", "pilote", "minmax"],
+                               format_func=lambda m: NOMS[m])
+        duree = c3.radio("Durée d'un mouvement de grue (hypothèse)", [1, 2, 3], index=1,
+                         format_func=lambda d: f"{d} min", horizontal=True)
+        st.caption("La durée d'un mouvement de grue n'est pas une mesure : c'est une hypothèse, "
+                   "pour traduire les remaniements en minutes.")
 
-    baie, H = M.lire_instance(instance)
-    nb_conteneurs = sum(len(p) for p in baie)
-    message = "Calcul en cours…"
-    if nb_conteneurs >= 60 and methode in ("pilote", "faisceau"):
-        message = "Calcul en cours… (grande baie : cela peut prendre quelques secondes)"
-    with st.spinner(message):
-        ev_naive, t_naive = calculer_deroule(instance, "naive")
-        ev_methode, t_methode = calculer_deroule(instance, methode)
+        baie, H = M.lire_instance(instance)
+        nb_conteneurs = sum(len(p) for p in baie)
+        message = "Calcul en cours…"
+        if nb_conteneurs >= 60 and methode in ("pilote", "faisceau"):
+            message = "Calcul en cours… (grande baie : cela peut prendre quelques secondes)"
+        with st.spinner(message):
+            ev_naive, t_naive = calculer_deroule(instance, "naive")
+            ev_methode, t_methode = calculer_deroule(instance, methode)
 
-    n_naive = D.nb_remaniements(ev_naive)
-    n_methode = D.nb_remaniements(ev_methode)
-    borne = M.borne_inferieure(baie)
-    ref = reference_caserta(instance)
+        n_naive = D.nb_remaniements(ev_naive)
+        n_methode = D.nb_remaniements(ev_methode)
+        borne = M.borne_inferieure(baie)
+        ref = reference_caserta(instance)
 
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Règle naïve", f"{n_naive} remaniements")
-    m2.metric(NOMS[methode], f"{n_methode} remaniements",
-              delta=f"{n_methode - n_naive} ({(n_methode - n_naive) * duree} min de grue)",
-              delta_color="inverse")
-    m3.metric("Borne inférieure", f"{borne}", help="Au moins ce nombre de remaniements est obligatoire.")
-    m4.metric("Référence de Caserta", "—" if ref is None else f"{ref}",
-              help="Meilleur résultat publié par Caserta (une heuristique, pas forcément l'optimum).")
-    st.caption(f"Temps de calcul Python : règle naïve {t_naive:.2f} s, "
-               f"{NOMS[methode].lower()} {t_methode:.2f} s (gardé en mémoire ensuite).")
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("Règle naïve · remaniements", n_naive)
+        m2.metric(f"{NOMS[methode]} · remaniements", n_methode,
+                  delta=f"{n_methode - n_naive} ({(n_methode - n_naive) * duree} min de grue)",
+                  delta_color="inverse")
+        m3.metric("Borne inférieure · remaniements", borne,
+                  help="Au moins ce nombre de remaniements est obligatoire.")
+        m4.metric("Réf. Caserta · remaniements", "—" if ref is None else ref,
+                  help="Meilleur résultat publié par Caserta (une heuristique, pas forcément l'optimum).")
+        st.caption(f"Temps de calcul Python : règle naïve {t_naive:.2f} s, "
+                   f"{NOMS[methode].lower()} {t_methode:.2f} s (gardé en mémoire ensuite).")
 
     donnees = {
         "nom": instance,
@@ -170,12 +199,12 @@ def page_demonstration():
     }
     html = PAGE_ANIMEE.read_text(encoding="utf-8")
     html = html.replace("/*DONNEES_PYTHON*/null", json.dumps(donnees, ensure_ascii=False))
-    hauteur = 1250 + 30 * H
     if hasattr(st, "iframe"):
         # Versions récentes de Streamlit : st.components.v1.html est remplacé par st.iframe.
-        st.iframe(html, height=hauteur)
+        # height="content" : le cadre prend la hauteur de la page animée, sans barre de défilement.
+        st.iframe(html, height="content")
     else:
-        components.html(html, height=hauteur, scrolling=True)
+        components.html(html, height=1250 + 30 * H, scrolling=False)
 
 
 # ---------------------------------------------------------------- page Résultats
@@ -184,7 +213,7 @@ def barres(df, x, y, couleur, titre_x, titre_y, ordre_x=None, decalage=None, for
     """Graphique en barres (groupées si `decalage` est donné), avec étiquettes lisibles."""
     noms_couleur = [n for n in COULEURS if n in set(df[couleur])]
     enc = {
-        "x": alt.X(f"{x}:N", title=titre_x, sort=ordre_x, axis=alt.Axis(labelAngle=0)),
+        "x": alt.X(f"{x}:N", title=titre_x, sort=ordre_x, axis=alt.Axis(labelAngle=0, labelLimit=0)),
         "y": alt.Y(f"{y}:Q", title=titre_y, axis=alt.Axis(format=format_y)),
         "color": alt.Color(f"{couleur}:N", title="Méthode",
                            scale=alt.Scale(domain=noms_couleur, range=[COULEURS[n] for n in noms_couleur]),
@@ -255,9 +284,10 @@ def page_resultats():
     long = gain.melt(id_vars="Méthode",
                      value_vars=["minutes_gagnees_1min", "minutes_gagnees_2min", "minutes_gagnees_3min"],
                      var_name="duree", value_name="minutes")
-    long["Durée d'un mouvement"] = long["duree"].str.extract(r"(\d)min")[0] + " min"
+    # Pas d'apostrophe dans un nom de colonne : elle casse le graphique Altair.
+    long["duree_mouvement"] = long["duree"].str.extract(r"(\d)min")[0] + " min"
     long["heures"] = long["minutes"] / 60
-    st.altair_chart(barres(long, "Durée d'un mouvement", "heures", "Méthode",
+    st.altair_chart(barres(long, "duree_mouvement", "heures", "Méthode",
                            "Durée supposée d'un mouvement de grue", "Heures de grue gagnées (240 baies)",
                            decalage="Méthode", format_y=",.0f"), width="stretch")
 
@@ -292,9 +322,8 @@ def page_resultats():
 
 # ---------------------------------------------------------------- navigation
 
-page = st.sidebar.radio("Page", ["Démonstration", "Résultats"])
-st.sidebar.caption("Projet IA sectorielle – BRP (Block Relocation Problem)")
-if page == "Démonstration":
+onglet_demo, onglet_resultats = st.tabs(["Démonstration", "Résultats"])
+with onglet_demo:
     page_demonstration()
-else:
+with onglet_resultats:
     page_resultats()
