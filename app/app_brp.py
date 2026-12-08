@@ -7,6 +7,7 @@ Page « Démonstration » : Python (src/deroule.py) calcule les mouvements de la
 puis la page animée app/demo_anime.html les rejoue sans rien recalculer.
 Page « Résultats » : tableaux et graphiques lus dans results/.
 """
+import base64
 import json
 import re
 import sys
@@ -27,6 +28,17 @@ import methodes_avancees as M  # noqa: E402
 DATA = RACINE / "data"
 RESULTS = RACINE / "results"
 PAGE_ANIMEE = Path(__file__).resolve().parent / "demo_anime.html"
+FOND = Path(__file__).resolve().parent / "fond_parc.jpg"
+
+# Photo de fond : licence vérifiée sur la page de la photo (voir aussi le README).
+CREDIT_PHOTO = {
+    "auteur": "Martin Magnemyr",
+    "site": "Pexels",
+    "lien": "https://www.pexels.com/photo/cranes-in-the-harbour-during-night-time-5221699/",
+    "licence": "licence Pexels",
+}
+VOILE = "rgba(21, 13, 34, 0.75)"  # voile violet foncé posé sur la photo, pour la lisibilité
+DEPOT = "https://github.com/fatouu50/ia-sectorielle-brp"
 
 INSTANCE_TP = "3-8-14"
 MAX_CONTENEURS = 100  # au-delà, l'animation est trop lourde pour le navigateur
@@ -74,6 +86,60 @@ h1, h2, h3, h4, [data-testid="stMetricValue"] {font-family: 'Fraunces', Georgia,
 </style>
 """
 st.markdown(STYLE, unsafe_allow_html=True)
+
+
+@st.cache_data
+def fond_en_base64(chemin, date_modif):
+    """La photo de fond encodée pour une URL data: (date_modif sert seulement au cache)."""
+    return base64.b64encode(Path(chemin).read_bytes()).decode("ascii")
+
+
+# Photo de fond de toute l'application, avec un voile violet foncé par-dessus.
+# Les panneaux (parcs, menus, tableaux, graphiques) gardent un fond plein.
+st.markdown(f"""
+<style>
+.stApp {{
+    background-image: linear-gradient({VOILE}, {VOILE}),
+        url("data:image/jpeg;base64,{fond_en_base64(str(FOND), FOND.stat().st_mtime)}");
+    background-size: cover; background-position: center; background-attachment: fixed;
+}}
+/* Même color-scheme que la page animée : sinon le navigateur rend son cadre opaque. */
+iframe, iframe[data-testid="stIFrame"] {{color-scheme: dark !important; background: transparent !important;}}
+[data-testid="stVegaLiteChart"] {{background: #1f1530; border-radius: 12px; padding: 10px;}}
+[data-testid="stDataFrame"] {{background: #150d22; border-radius: 8px;}}
+</style>
+""", unsafe_allow_html=True)
+
+# Barre fixe en haut de la page.
+st.markdown(f"""
+<style>
+.barre-haut {{
+    position: fixed; top: 0; left: 0; right: 0; z-index: 999990;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px 18px;
+    padding: 10px 20px; background: #241838; border-bottom: 1px solid #3a2a54;
+    font-family: 'Inter', system-ui, sans-serif; font-size: 13.5px; color: #f3ecfa;
+}}
+.barre-haut .gauche {{font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 15px;}}
+.barre-haut .centre {{color: #b3a3c6; text-align: center;}}
+.barre-haut .droite {{text-align: right;}}
+.barre-haut a {{color: #f3ecfa; font-size: 12px; margin-left: 12px; padding: 2px 8px;
+    border: 1px solid #3a2a54; border-radius: 6px; text-decoration: none; white-space: nowrap;}}
+.barre-haut a:hover {{border-color: #e0364f;}}
+[data-testid="stMainBlockContainer"], .block-container {{padding-top: 0.6rem !important;}}
+[data-testid="stMetricDelta"], [data-testid="stMetricDelta"] div, [data-testid="stMetricDelta"] p {{white-space: normal !important; overflow: visible !important; text-overflow: clip !important; max-width: none !important; height: auto !important;}}
+@media (max-width: 800px) {{
+    .barre-haut {{grid-template-columns: 1fr 1fr; padding: 8px 12px;}}
+    .barre-haut .gauche {{grid-column: 1 / 3;}}
+    .barre-haut .centre {{text-align: left;}}
+    [data-testid="stMainBlockContainer"], .block-container {{padding-top: 2rem !important;}}
+}}
+</style>
+<div class="barre-haut">
+  <div class="gauche">Problème de remaniement de conteneurs (BRP)</div>
+  <div class="centre">Groupe 1 · M2 IAMD · Université de Djibouti</div>
+  <div class="droite">Mako · Fatouma · Kadiga · Madina<a href="{DEPOT}" target="_blank">Dépôt GitHub</a></div>
+</div>
+""", unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------- données
@@ -175,7 +241,7 @@ def page_demonstration():
         m1, m2, m3, m4 = st.columns(4)
         m1.metric("Règle naïve · remaniements", n_naive)
         m2.metric(f"{NOMS[methode]} · remaniements", n_methode,
-                  delta=f"{n_methode - n_naive} ({(n_methode - n_naive) * duree} min de grue)",
+                  delta=f"{n_methode - n_naive} ({(n_methode - n_naive) * duree} min)",
                   delta_color="inverse")
         m3.metric("Borne inférieure · remaniements", borne,
                   help="Au moins ce nombre de remaniements est obligatoire.")
@@ -327,3 +393,10 @@ with onglet_demo:
     page_demonstration()
 with onglet_resultats:
     page_resultats()
+
+st.markdown(
+    f"<p style='font-size:12px;color:#b3a3c6;text-align:center;margin-top:1.5rem'>"
+    f"Photo : {CREDIT_PHOTO['auteur']} sur "
+    f"<a href='{CREDIT_PHOTO['lien']}' target='_blank' style='color:#b3a3c6'>{CREDIT_PHOTO['site']}</a>"
+    f" ({CREDIT_PHOTO['licence']})</p>",
+    unsafe_allow_html=True)
