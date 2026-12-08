@@ -5,16 +5,21 @@ avancées et écrit un CSV au format du groupe :
     instance,methode,remaniements,temps_calcul_s
 
 Utilisation :
-    python src/methodes_avancees.py results/instances_choisies.csv sortie.csv [max_par_classe]
+    python src/methodes_avancees.py results/instances_choisies.csv sortie.csv [max_par_classe] [largeur_faisceau]
+
+largeur_faisceau : nombre d'états gardés à chaque étape par la recherche en
+faisceau (10 par défaut). Plus elle est grande, plus le calcul est long.
 """
 import csv
 import random
 import sys
 import time
+from functools import partial
 from multiprocessing import Pool
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "caserta"
+LARGEUR_FAISCEAU = 10
 
 
 def lire_instance(nom):
@@ -103,7 +108,7 @@ def _sortir(b):
     return None
 
 
-def faisceau(baie, H, k=10):
+def faisceau(baie, H, k=LARGEUR_FAISCEAU):
     """Recherche en faisceau : on garde les k meilleurs états à chaque étape."""
     b0 = [list(p) for p in baie]
     i0 = _sortir(b0)
@@ -144,17 +149,20 @@ METHODES = {
 }
 
 
-def traiter(nom):
+def traiter(nom, k=LARGEUR_FAISCEAU):
     baie, H = lire_instance(nom)
     lignes = []
     for m, f in METHODES.items():
         t = time.time()
-        r = f([list(p) for p in baie], H)
+        if m == "faisceau":
+            r = faisceau([list(p) for p in baie], H, k=k)
+        else:
+            r = f([list(p) for p in baie], H)
         lignes.append((nom, m, r, round(time.time() - t, 3)))
     return lignes
 
 
-def main(chemin_instances, sortie, max_par_classe=None):
+def main(chemin_instances, sortie, max_par_classe=None, largeur_faisceau=LARGEUR_FAISCEAU):
     par_classe, noms = {}, []
     with open(chemin_instances) as f:
         for r in csv.DictReader(f):
@@ -162,7 +170,7 @@ def main(chemin_instances, sortie, max_par_classe=None):
     for cl, l in par_classe.items():
         noms += l[:int(max_par_classe)] if max_par_classe else l
     with Pool() as pool:
-        res = pool.map(traiter, noms, chunksize=1)
+        res = pool.map(partial(traiter, k=int(largeur_faisceau)), noms, chunksize=1)
     with open(sortie, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["instance", "methode", "remaniements", "temps_calcul_s"])
@@ -171,4 +179,4 @@ def main(chemin_instances, sortie, max_par_classe=None):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])
