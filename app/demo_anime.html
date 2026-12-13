@@ -93,6 +93,7 @@ button:disabled{opacity:.45;cursor:default}
 .leg i{display:inline-block;width:14px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px;background:#8a2d7a}
 .leg i.b{box-shadow:0 0 0 2.5px var(--ink) inset}
 .leg i.t{box-shadow:0 0 0 2.5px var(--ok) inset}
+.leg i.m{background:linear-gradient(225deg,var(--rose-txt) 42%,#8a2d7a 42%)}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width:820px){.duo{grid-template-columns:1fr}}
 .pan{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;min-width:0}
@@ -110,7 +111,7 @@ button:disabled{opacity:.45;cursor:default}
 .yard svg{display:block;width:100%;height:auto}
 @media (max-width:520px){.stat{grid-template-columns:repeat(2,1fr)}}
 </style>
-<p class="leg" aria-hidden="false"><span>Couleur : sort bientôt<span class="bar"></span>sort tard</span><span><i class="b"></i>conteneur bloquant</span><span><i class="t"></i>prochain à sortir</span></p>
+<p class="leg" aria-hidden="false"><span>Couleur : sort bientôt<span class="bar"></span>sort tard</span><span><i class="b"></i>conteneur bloquant</span><span><i class="t"></i>prochain à sortir</span><span><i class="m"></i>déjà déplacé</span></p>
 <div class="duo">
 <section class="pan" id="pA"><h2>Règle naïve</h2><p class="lede" style="font-size:13px">Pose le conteneur déplacé sur la première pile libre.</p>
 <div class="stat"><div class="main"><small>Remaniements</small><b data-k="moves">0</b></div><div><small>Sortis</small><b data-k="out">0</b></div><div><small>Bloquants</small><b data-k="blk">0</b></div><div><small>Grue</small><b data-k="min">0 min</b></div></div>
@@ -175,6 +176,7 @@ const ease=(k)=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
 function mk(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
 function melange(c,N){const k=N>1?(c-1)/(N-1):0;const a=[200,32,60],b=[109,63,184];return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')+')';}
 
+function root_accent(r){return r.id==='pA'?'#a58be0':'#C2185B';}
 class Yard{
  constructor(root){this.root=root;this.svg=root.querySelector('svg');this.alive=0;this.events=[];this.looping=false;this.stepNow=false;}
  q(k){return this.root.querySelector('[data-k="'+k+'"]');}
@@ -182,10 +184,10 @@ class Yard{
   this.methode=methode;this.sw=0;
   this.alive++;this.inst=inst;this.events=events;this.idx=0;this.done=false;this.looping=false;this.stepNow=false;
   this.total=inst.piles.flat().length;this.N=this.total;this.nP=inst.piles.length;this.H=inst.H;
-  this.cw=46;this.ch=28;this.bw=42;this.bh=24;this.left=16;this.top=100;
+  this.cw=46;this.ch=28;this.bw=42;this.bh=24;this.left=16;this.top=116;this.moved=new Set();this.lockK=0;this.accent=root_accent(this.root);
   this.pEnd=this.left+this.nP*this.cw;this.Wv=this.pEnd+128;this.ground=this.top+this.H*this.ch;this.Hv=this.ground+24;
   this.piles=inst.piles.map(p=>p.slice());this.moves=0;this.out=0;this.carried=null;this.truckReady=Promise.resolve();
-  this.carryY=this.top-36;this.tx=this.left+this.nP*this.cw/2;this.sy=this.carryY;
+  this.carryY=this.top-44;this.tx=this.left+this.nP*this.cw/2;this.sy=this.carryY;
   this.build();this.stats();this.say('Prêt. Appuie sur « Lancer ».');
  }
  px(p){return this.left+p*this.cw+this.cw/2;}
@@ -205,9 +207,7 @@ class Yard{
    for(let l=0;l<this.H;l++)mk('rect',{x:this.left+p*this.cw+2,y:this.slotY(l),width:this.bw,height:this.bh,rx:3,fill:'none',stroke:'var(--line)','stroke-dasharray':'3 3'},s);
    const t=mk('text',{x:this.px(p),y:this.ground+15,'text-anchor':'middle','font-size':11,fill:'var(--muted)'},s);t.textContent=p+1;
   }
-  mk('rect',{x:this.left-12,y:24,width:this.Wv-this.left-2,height:6,rx:3,fill:'var(--nuit)'},s);
-  mk('rect',{x:this.left-12,y:24,width:6,height:this.ground-24,fill:'var(--nuit)',opacity:.85},s);
-  mk('rect',{x:this.pEnd+4,y:24,width:6,height:this.ground-24,fill:'var(--nuit)',opacity:.85},s);
+  this.gantry(s);
   this.truck=mk('g',{},s);
   const tx0=this.pEnd+30;
   mk('rect',{x:tx0,y:this.ground-8,width:62,height:6,rx:2,fill:'#59506b'},this.truck);
@@ -218,10 +218,23 @@ class Yard{
   this.cont=new Map();
   this.cg=mk('g',{},s);
   this.inst.piles.forEach((pile,p)=>pile.forEach((c,l)=>this.addC(c,this.left+p*this.cw+2,this.slotY(l))));
+  const AC='#8f7bb5',SB='#5b4784',CL='#d9d0ea';
+  this.ropes=[mk('line',{stroke:CL,'stroke-width':1.5,'stroke-linecap':'round'},s),mk('line',{stroke:CL,'stroke-width':1.5,'stroke-linecap':'round'},s)];
   this.tro=mk('g',{},s);
-  this.rTro=mk('rect',{width:30,height:14,rx:3,fill:'var(--rouge)'},this.tro);
-  this.rCab=mk('line',{stroke:'var(--ink)','stroke-width':1.6},this.tro);
-  this.rSpr=mk('rect',{width:36,height:6,rx:2,fill:'var(--rouge)'},this.tro);
+  mk('rect',{x:-19,y:36,width:38,height:5,rx:1.5,fill:SB},this.tro);
+  for(const wx of [-13,13])mk('circle',{cx:wx,cy:37,r:2.8,fill:CL,stroke:SB,'stroke-width':1},this.tro);
+  mk('rect',{x:-16,y:40,width:32,height:12,rx:3,fill:this.accent,stroke:SB,'stroke-width':.8},this.tro);
+  mk('rect',{x:3,y:42.5,width:10,height:5.5,rx:1.2,fill:'#cfe3ff',opacity:.9},this.tro);
+  mk('rect',{x:-13,y:43,width:12,height:2,rx:1,fill:'#fff',opacity:.28},this.tro);
+  for(const wx of [-9,9]){mk('circle',{cx:wx,cy:54,r:3.4,fill:'#2a1d40',stroke:CL,'stroke-width':1.2},this.tro);mk('circle',{cx:wx,cy:54,r:1,fill:CL},this.tro);}
+  this.spr=mk('g',{},s);
+  mk('rect',{x:-10,y:-9,width:20,height:9,rx:2.5,fill:SB,stroke:CL,'stroke-width':.8},this.spr);
+  mk('circle',{cx:-5,cy:-4.5,r:2,fill:CL},this.spr);mk('circle',{cx:5,cy:-4.5,r:2,fill:CL},this.spr);
+  mk('rect',{x:-23,y:0,width:46,height:6,rx:1.5,fill:AC,stroke:SB,'stroke-width':.8},this.spr);
+  mk('rect',{x:-22,y:.8,width:44,height:1.2,fill:'#fff',opacity:.3},this.spr);
+  this.locks=[];
+  for(const lx of [-21,-18+34+2]){this.locks.push(mk('rect',{x:lx,y:5.5,width:4,height:3,rx:.8,fill:CL},this.spr));}
+  for(const fx of [-23,21])mk('rect',{x:fx,y:5,width:2,height:6,rx:.6,fill:SB,opacity:.9},this.spr);
   this.crane();this.styles();
  }
  addC(c,x,y){
@@ -231,20 +244,52 @@ class Yard{
   mk('rect',{x:1,y:1,width:this.bw-2,height:4,rx:2,fill:'#fff',opacity:.22},g);
   mk('rect',{x:1,y:this.bh-5,width:this.bw-2,height:4,rx:2,fill:'#000',opacity:.16},g);
   const t=mk('text',{x:this.bw/2,y:this.bh/2+4.2,'text-anchor':'middle','font-size':12,'font-weight':600,fill:'#fff'},g);t.textContent=c;
+  mk('polygon',{points:(this.bw-13)+',0 '+this.bw+',0 '+this.bw+',13',fill:'var(--rose-txt)','class':'mv',style:'display:none'},g);
   g.dataset.c=c;this.cont.set(c,g);return g;
  }
- crane(){
-  this.rTro.setAttribute('x',this.tx-15);this.rTro.setAttribute('y',19);
-  this.rCab.setAttribute('x1',this.tx);this.rCab.setAttribute('x2',this.tx+(this.sw||0));this.rCab.setAttribute('y1',33);this.rCab.setAttribute('y2',this.sy);
-  this.rSpr.setAttribute('x',this.tx+(this.sw||0)-18);this.rSpr.setAttribute('y',this.sy);
-  if(this.carried){this.carried.setAttribute('transform','translate('+(this.tx+(this.sw||0)-this.bw/2)+','+(this.sy+6)+')');}
+ gantry(s){
+  const L=this.left-18,R=this.pEnd+4,g=this.ground,W=this.Wv-L-2;
+  const AC='#8f7bb5',SB='#5b4784',CL='#b9a8dc',G=mk('g',{},s);
+  mk('rect',{x:0,y:g-3,width:this.Wv,height:3,fill:'#4a3a6b'},G);
+  for(const x0 of [L,R]){
+   const w=14,top=38,bot=g-9;
+   mk('rect',{x:x0,y:top,width:2.6,height:bot-top,fill:AC},G);mk('rect',{x:x0+w-2.6,y:top,width:2.6,height:bot-top,fill:AC},G);
+   let d='';for(let y=top;y+22<=bot;y+=22){d+='M'+(x0+1.3)+' '+y+' L'+(x0+w-1.3)+' '+(y+22)+' M'+(x0+w-1.3)+' '+y+' L'+(x0+1.3)+' '+(y+22)+' M'+x0+' '+(y+22)+' h'+w;}
+   mk('path',{d:d,stroke:SB,'stroke-width':1.2,fill:'none'},G);
+   mk('rect',{x:x0-2,y:36,width:w+4,height:5,rx:1.5,fill:SB},G);
+   mk('rect',{x:x0-4,y:bot,width:w+8,height:5,rx:2,fill:SB},G);
+   mk('rect',{x:x0+1,y:bot-9,width:w-2,height:3,fill:this.accent,opacity:.9},G);
+   for(const wx of [x0+1,x0+w-1])mk('circle',{cx:wx,cy:g-3.5,r:3,fill:'#2a1d40',stroke:CL,'stroke-width':1},G);
+  }
+  mk('rect',{x:L-2,y:14,width:W,height:4,rx:1.5,fill:AC},G);
+  mk('rect',{x:L-2,y:32,width:W,height:4,rx:1.5,fill:AC},G);
+  mk('rect',{x:L-2,y:14.6,width:W,height:1,fill:'#fff',opacity:.35},G);
+  let z='';for(let x=L;x<L+W-16;x+=16)z+='M'+x+' 18 L'+(x+8)+' 32 L'+(x+16)+' 18 ';
+  mk('path',{d:z,stroke:SB,'stroke-width':1.3,fill:'none'},G);
+  mk('rect',{x:L-8,y:12,width:14,height:26,rx:3,fill:SB,stroke:CL,'stroke-width':.8},G);
+  mk('rect',{x:L-5,y:16,width:8,height:6,rx:1,fill:'#cfe3ff',opacity:.8},G);
+  mk('line',{x1:L,x2:L+W-2,y1:36.5,y2:36.5,stroke:CL,'stroke-width':1.4,opacity:.8},G);
  }
+ crane(){
+  const x=this.tx+(this.sw||0);
+  this.tro.setAttribute('transform','translate('+this.tx+',0)');
+  this.spr.setAttribute('transform','translate('+x+','+this.sy+')');
+  const hy=this.sy-9;
+  this.ropes[0].setAttribute('x1',this.tx-9);this.ropes[0].setAttribute('y1',54);this.ropes[0].setAttribute('x2',x-7);this.ropes[0].setAttribute('y2',hy);
+  this.ropes[1].setAttribute('x1',this.tx+9);this.ropes[1].setAttribute('y1',54);this.ropes[1].setAttribute('x2',x+7);this.ropes[1].setAttribute('y2',hy);
+  if(this.carried){this.carried.setAttribute('transform','translate('+(x-this.bw/2)+','+(this.sy+6)+')');}
+ }
+ verrous(k){
+  this.lockK=k;const col=k>=.5?'var(--ok)':'#d9d0ea';
+  for(const l of this.locks){l.setAttribute('height',3+3*k);l.setAttribute('fill',col);}
+ }
+ grip(vers,a){const k0=this.lockK;return this.tween(180,(k)=>this.verrous(k0+(vers-k0)*k),a);}
  styles(){
   let cible=Infinity;for(const p of this.piles)for(const c of p)if(c<cible)cible=c;
   if(this.carried)cible=Math.min(cible,+this.carried.dataset.c);
   let blk=0;
   for(const p of this.piles){let m=Infinity;for(const c of p){const g=this.cont.get(c),r=g.firstChild;
-    const b=c>m;if(b)blk++;if(c<m)m=c;
+    const mv=g.querySelector('.mv');if(mv)mv.style.display=this.moved.has(c)?'':'none';const b=c>m;if(b)blk++;if(c<m)m=c;
     if(c===cible){r.setAttribute('stroke','var(--ok)');r.setAttribute('stroke-width',3.2);}
     else if(b){r.setAttribute('stroke','var(--ink)');r.setAttribute('stroke-width',2.6);}
     else{r.setAttribute('stroke','none');r.setAttribute('stroke-width',0);}}}
@@ -269,22 +314,26 @@ class Yard{
    requestAnimationFrame(frame);
   });
  }
- goX(x,a){const x0=this.tx;if(Math.abs(x-x0)<.5)return Promise.resolve();return this.tween(150+Math.abs(x-x0)*2.2,(k)=>{this.tx=x0+(x-x0)*k;this.sw=-Math.sign(x-x0)*Math.sin(k*Math.PI)*5;this.crane();},a);}
- goY(y,a){const y0=this.sy;if(Math.abs(y-y0)<.5)return Promise.resolve();return this.tween(130+Math.abs(y-y0)*3.6,(k)=>{this.sy=y0+(y-y0)*k;this.crane();},a);}
+ goX(x,a){const x0=this.tx;if(Math.abs(x-x0)<.5)return Promise.resolve();return this.tween(110+Math.abs(x-x0)*1.3,(k)=>{this.tx=x0+(x-x0)*k;this.sw=-Math.sign(x-x0)*Math.sin(k*Math.PI)*5;this.crane();},a);}
+ goY(y,a){const y0=this.sy;if(Math.abs(y-y0)<.5)return Promise.resolve();return this.tween(90+Math.abs(y-y0)*1.9,(k)=>{this.sy=y0+(y-y0)*k;this.crane();},a);}
  async prendre(i,a){
   const l=this.piles[i].length-1,c=this.piles[i][l];
-  await this.goX(this.px(i),a);await this.goY(this.slotY(l)-6,a);
+  await this.goX(this.px(i),a);                 /* 1. le chariot se place au-dessus du conteneur */
+  await this.goY(this.slotY(l)-6,a);            /* 2. le spreader descend */
+  await this.grip(1,a);                         /* 3. il verrouille les coins du conteneur */
   this.piles[i].pop();this.carried=this.cont.get(c);this.cg.appendChild(this.carried);this.styles();this.stats();
-  await this.goY(this.carryY,a);return c;
+  await this.goY(this.carryY,a);return c;       /* 4. il le soulève à la verticale */
  }
  async doMove(e,a){
   this.say('Le conteneur '+e.c+' bloque un conteneur plus urgent. On le déplace de la pile '+(e.i+1)+' vers la pile '+(e.j+1)+'.',raison(this.methode,this.piles,e));
   const bg=this.cont.get(e.c);
-  await this.tween(650,(k)=>{bg.style.opacity=.4+.6*Math.abs(Math.cos(k*Math.PI*3));},a);bg.style.opacity=1;
+  await this.tween(380,(k)=>{bg.style.opacity=.4+.6*Math.abs(Math.cos(k*Math.PI*3));},a);bg.style.opacity=1;
   await this.prendre(e.i,a);
-  await this.goX(this.px(e.j),a);
+  await this.goX(this.px(e.j),a);               /* 5. le chariot l'amène au-dessus de la pile d'arrivée */
   const l=this.piles[e.j].length;await this.goY(this.slotY(l)-6,a);
-  this.piles[e.j].push(e.c);this.carried=null;this.moves++;this.styles();this.stats();
+  await this.grip(0,a);                         /* 6. il le dépose et déverrouille */
+  this.piles[e.j].push(e.c);this.carried=null;this.moved.add(e.c);this.moves++;this.styles();this.stats();
+  await this.goY(this.carryY,a);                /* 7. le spreader remonte, vide */
  }
  async doExit(e,a){
   this.say('Le conteneur '+e.c+' est libre : il part sur le camion.');
@@ -292,12 +341,14 @@ class Yard{
   await this.goX(this.truckX+this.bw/2,a);
   await this.truckReady;if(a!==this.alive)throw CANCEL;
   await this.goY(this.truckY-6,a);
+  await this.grip(0,a);
   const g=this.carried;this.carried=null;this.out++;this.styles();this.stats();
   this.truckReady=this.depart(g,a).catch(()=>{});
+  await this.goY(this.carryY,a);
  }
  async depart(g,a){
   const base=[this.truckX,this.truckY];
-  await this.tween(750,(k)=>{const dx=k*170;this.truck.setAttribute('transform','translate('+dx+',0)');g.setAttribute('transform','translate('+(base[0]+dx)+','+base[1]+')');},a);
+  await this.tween(600,(k)=>{const dx=k*170;this.truck.setAttribute('transform','translate('+dx+',0)');g.setAttribute('transform','translate('+(base[0]+dx)+','+base[1]+')');},a);
   g.remove();this.cont.delete(+g.dataset.c);
   this.truck.setAttribute('transform','translate(0,0)');
  }
@@ -309,6 +360,7 @@ class Yard{
     if(a!==this.alive)throw CANCEL;
     const e=this.events[this.idx++];
     if(e.t==='m')await this.doMove(e,a);else await this.doExit(e,a);
+    if(this.stepNow)await this.truckReady;
     this.stepNow=false;
    }
    await this.truckReady;
@@ -318,7 +370,7 @@ class Yard{
  finir(){
   this.alive++;this.looping=false;
   this.moves=this.events.filter(e=>e.t==='m').length;this.out=this.total;this.piles=this.piles.map(()=>[]);this.blk=0;
-  this.cg.replaceChildren();this.cont.clear();this.carried=null;this.tx=this.left+this.nP*this.cw/2;this.sy=this.carryY;this.crane();
+  this.cg.replaceChildren();this.cont.clear();this.carried=null;this.verrous(0);this.tx=this.left+this.nP*this.cw/2;this.sy=this.carryY;this.crane();
   this.done=true;this.idx=this.events.length;this.stats();this.say('Terminé : '+this.moves+' remaniements.');
  }
 }
