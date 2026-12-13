@@ -56,36 +56,36 @@ COULEURS = {
     "Min-max": "#9a6ce0",
     "Min-max randomisé": "#f4b24a",
     "Pilote": "#4cd08a",
-    "Faisceau": "#e0364f",
+    "Faisceau": "#C2185B",
 }
 ORDRE_CLASSES = ["6-6", "5-8", "5-10", "6-10", "10-6", "10-10"]
 
 st.set_page_config(page_title="BRP – la grue du parc", layout="wide", initial_sidebar_state="collapsed")
 
-# Mise en page : pas de barre latérale, marges réduites, polices de demo/index.html
-# (Fraunces pour les titres, Inter pour le texte, chargées depuis Google Fonts).
-STYLE = """
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap');
-[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"],
-[data-testid="stExpandSidebarButton"], [data-testid="stSidebarNav"] {display: none !important;}
-[data-testid="stHeader"] {display: none !important;}
-[data-testid="stMainBlockContainer"], .block-container {
-    padding-top: 0.8rem !important; padding-bottom: 1rem !important;
-    padding-left: 1rem !important; padding-right: 1rem !important; max-width: 100% !important;
+STYLE_CSS = Path(__file__).resolve().parent / "style_app.css"
+
+# Icônes en SVG (traits simples), pour des cartes et des boutons cohérents.
+ICONES = {
+    "conteneurs": '<svg viewBox="0 0 24 24"><rect x="3" y="12" width="8" height="6" rx="1"/><rect x="13" y="12" width="8" height="6" rx="1"/><rect x="8" y="5" width="8" height="6" rx="1"/></svg>',
+    "github": '<svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>',
+    "camion": '<svg viewBox="0 0 24 24"><path d="M1 6h13v10H1zM14 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>',
+    "melange": '<svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>',
+    "colonnes": '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>',
+    "eclair": '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+    "borne": '<svg viewBox="0 0 24 24"><path d="M12 3v14M6 11l6 6 6-6M5 21h14"/></svg>',
+    "livre": '<svg viewBox="0 0 24 24"><path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/></svg>',
+    "horloge": '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    "reglages": '<svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
 }
-html, body, .stApp, .stMarkdown, .stCaption, label, input, textarea, button, table,
-[data-testid="stMetricLabel"], [data-testid="stMetricDelta"], [data-baseweb="select"],
-[data-baseweb="tab"], [data-testid="stWidgetLabel"] {font-family: 'Inter', system-ui, sans-serif;}
-h1, h2, h3, h4, [data-testid="stMetricValue"] {font-family: 'Fraunces', Georgia, serif !important; font-weight: 600 !important;}
-[data-testid="stMetricValue"] {font-size: 2.1rem;}
-[data-testid="stMetricLabel"] p {white-space: normal !important; overflow: visible !important; text-overflow: clip !important;}
-.titre-demo {font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 1.45rem; margin: 0 0 .1rem;}
-.st-key-entete_demo {max-width: 1088px; margin: 0 auto;}
-.intro-demo {color: #b3a3c6; font-size: .92rem; margin: 0 0 .4rem; max-width: 900px;}
-</style>
-"""
-st.markdown(STYLE, unsafe_allow_html=True)
+
+
+def bloc(*lignes):
+    """Assemble du HTML sur une seule ligne (sinon Markdown peut le prendre pour du code)."""
+    return "".join(lignes)
+
+
+def icone(nom):
+    return f'<span class="ico">{ICONES[nom]}</span>'
 
 
 @st.cache_data
@@ -94,8 +94,16 @@ def fond_en_base64(chemin, date_modif):
     return base64.b64encode(Path(chemin).read_bytes()).decode("ascii")
 
 
+@st.cache_data
+def lire_texte(chemin, date_modif):
+    return Path(chemin).read_text(encoding="utf-8")
+
+
+# Feuille de style de l'application (app/style_app.css).
+st.markdown(f"<style>{lire_texte(str(STYLE_CSS), STYLE_CSS.stat().st_mtime)}</style>", unsafe_allow_html=True)
+
 # Photo de fond de toute l'application, avec un voile violet foncé par-dessus.
-# Les panneaux (parcs, menus, tableaux, graphiques) gardent un fond plein.
+# Les panneaux (parcs, menus, tableaux, graphiques) gardent un fond presque plein.
 st.markdown(f"""
 <style>
 .stApp {{
@@ -103,43 +111,18 @@ st.markdown(f"""
         url("data:image/jpeg;base64,{fond_en_base64(str(FOND), FOND.stat().st_mtime)}");
     background-size: cover; background-position: center; background-attachment: fixed;
 }}
-/* Même color-scheme que la page animée : sinon le navigateur rend son cadre opaque. */
-iframe, iframe[data-testid="stIFrame"] {{color-scheme: dark !important; background: transparent !important;}}
-[data-testid="stVegaLiteChart"] {{background: #1f1530; border-radius: 12px; padding: 10px;}}
-[data-testid="stDataFrame"] {{background: #150d22; border-radius: 8px;}}
 </style>
 """, unsafe_allow_html=True)
 
-# Barre fixe en haut de la page.
-st.markdown(f"""
-<style>
-.barre-haut {{
-    position: fixed; top: 0; left: 0; right: 0; z-index: 999990;
-    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px 18px;
-    padding: 10px 20px; background: #241838; border-bottom: 1px solid #3a2a54;
-    font-family: 'Inter', system-ui, sans-serif; font-size: 13.5px; color: #f3ecfa;
-}}
-.barre-haut .gauche {{font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 15px;}}
-.barre-haut .centre {{color: #b3a3c6; text-align: center;}}
-.barre-haut .droite {{text-align: right;}}
-.barre-haut a {{color: #f3ecfa; font-size: 12px; margin-left: 12px; padding: 2px 8px;
-    border: 1px solid #3a2a54; border-radius: 6px; text-decoration: none; white-space: nowrap;}}
-.barre-haut a:hover {{border-color: #e0364f;}}
-[data-testid="stMainBlockContainer"], .block-container {{padding-top: 0.6rem !important;}}
-[data-testid="stMetricDelta"], [data-testid="stMetricDelta"] div, [data-testid="stMetricDelta"] p {{white-space: normal !important; overflow: visible !important; text-overflow: clip !important; max-width: none !important; height: auto !important;}}
-@media (max-width: 800px) {{
-    .barre-haut {{grid-template-columns: 1fr 1fr; padding: 8px 12px;}}
-    .barre-haut .gauche {{grid-column: 1 / 3;}}
-    .barre-haut .centre {{text-align: left;}}
-    [data-testid="stMainBlockContainer"], .block-container {{padding-top: 2rem !important;}}
-}}
-</style>
-<div class="barre-haut">
-  <div class="gauche">Problème de remaniement de conteneurs (BRP)</div>
-  <div class="centre">Groupe 1 · M2 IAMD · Université de Djibouti</div>
-  <div class="droite">Mako · Fatouma · Kadiga · Madina<a href="{DEPOT}" target="_blank">Dépôt GitHub</a></div>
-</div>
-""", unsafe_allow_html=True)
+# En-tête fixe : marque, groupe et lien GitHub (les onglets viennent se placer au centre, voir le CSS).
+st.markdown(bloc(
+    '<header class="topbar">',
+    '<div class="brand">', f'<span class="logo">{ICONES["conteneurs"]}</span>',
+    '<div class="brand-txt"><b>Problème de remaniement de conteneurs (BRP)</b>',
+    '<small>Groupe 1 · M2 IAMD · Université de Djibouti</small></div></div>',
+    '<div class="topbar-droite"><span class="membres">Mako · Fatouma · Kadiga · Madina</span>',
+    f'<a class="gh" href="{DEPOT}" target="_blank" rel="noopener">{ICONES["github"]}<span>Dépôt GitHub</span></a></div>',
+    '</header>'), unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------- données
@@ -204,28 +187,78 @@ def lire_csv(nom):
 
 # ---------------------------------------------------------------- page Démonstration
 
+DESCRIPTIONS = {
+    "naive": "Pose le conteneur déplacé sur la première pile libre.",
+    "minmax": "Pose le conteneur sur la pile où il gênera le moins les sorties suivantes.",
+    "pilote": "Essaie chaque pile possible, regarde la suite avec min-max, et garde la meilleure.",
+    "faisceau": f"Garde les {M.LARGEUR_FAISCEAU} meilleures pistes à chaque étape et suit la plus courte.",
+    "randomisation": "Refait min-max avec un peu de hasard dans les choix, et garde le meilleur essai.",
+}
+
+
+def pastille(texte, genre="ok"):
+    """Petite pastille : « ok » (vert), « mauvais » (rose) ou « neutre » (gris-violet)."""
+    classe = "" if genre == "ok" else f" {genre}"
+    return f'<span class="pastille{classe}">{texte}</span>'
+
+
+def carte_chiffre(nom, valeur, icone_nom, accent, pastilles=(), aide=None, vedette=False, unite="remaniements"):
+    """Une carte : icône, nom, grand chiffre, unité en petit, pastilles de différence."""
+    titre = f' title="{aide}"' if aide else ""
+    pieds = f'<div class="kpi-pieds">{"".join(pastilles)}</div>' if pastilles else ""
+    return bloc(
+        f'<div class="kpi{" vedette" if vedette else ""}" style="--accent:{accent}"{titre}>',
+        f'<div class="kpi-haut">{icone(icone_nom)}<div class="kpi-nom">{nom}</div></div>',
+        f'<div class="kpi-val">{valeur}</div><div class="kpi-unite">{unite}</div>{pieds}</div>')
+
+
 def page_demonstration():
     # Haut de page centré sur la même largeur que la page animée (comme demo/index.html).
     with st.container(key="entete_demo"):
-        st.markdown(
-            '<p class="titre-demo">La grue du parc, en direct</p>'
-            "<p class='intro-demo'>Un camion vient chercher les conteneurs dans l'ordre : le 1, puis le 2, "
-            "et ainsi de suite. Quand un conteneur est coincé sous un autre, la grue doit le déplacer : "
-            "c'est un <b>remaniement</b>. Notre code Python calcule les mouvements de la règle naïve et de "
-            "la méthode choisie ; l'animation les rejoue côte à côte.</p>",
-            unsafe_allow_html=True)
+        st.markdown(bloc(
+            '<section class="hero"><div class="kicker">Simulation · parc à conteneurs</div>',
+            '<h1>La grue du parc, <em>en direct</em></h1>',
+            '<p class="lede">Un camion vient chercher les conteneurs <b>dans l\'ordre</b> : le 1, puis le 2, et ainsi de suite. ',
+            'Quand un conteneur est coincé sous un autre, la grue doit le déplacer : c\'est un <b>remaniement</b>, ',
+            'un mouvement qui ne livre rien. Notre code Python calcule les mouvements de la règle naïve et de la ',
+            'méthode choisie ; l\'animation les rejoue côte à côte.</p>',
+            '<div class="etapes">',
+            f'<div class="etape">{icone("camion")}<div><b>1. Le camion appelle</b><span>Les conteneurs doivent sortir dans l\'ordre 1, 2, 3…</span></div></div>',
+            f'<div class="etape">{icone("melange")}<div><b>2. Un conteneur bloque</b><span>La grue le déplace ailleurs : chaque déplacement est un remaniement.</span></div></div>',
+            f'<div class="etape">{icone("colonnes")}<div><b>3. On compare</b><span>Même baie, deux stratégies : on compte les remaniements et les minutes de grue.</span></div></div>',
+            '</div></section>'), unsafe_allow_html=True)
 
-        c1, c2, c3 = st.columns([2, 1.3, 1.3])
-        instance = c1.selectbox("Baie de départ", liste_instances(), format_func=libelle)
-        methode = c2.selectbox("Comparer la règle naïve à", ["faisceau", "pilote", "minmax"],
-                               format_func=lambda m: NOMS[m])
-        duree = c3.radio("Durée d'un mouvement de grue (hypothèse)", [1, 2, 3], index=1,
-                         format_func=lambda d: f"{d} min", horizontal=True)
-        st.caption("La durée d'un mouvement de grue n'est pas une mesure : c'est une hypothèse, "
-                   "pour traduire les remaniements en minutes.")
+        with st.container(border=True, key="carte_config"):
+            st.markdown(bloc(
+                f'<div class="carte-titre">{icone("reglages")}Configuration de la simulation',
+                '<small>3 réglages</small></div>'), unsafe_allow_html=True)
+            c1, c2, c3 = st.columns([1.5, 1.5, 1.1], gap="large")
+            with c1:
+                st.markdown('<p class="champ">Baie de départ</p>', unsafe_allow_html=True)
+                instance = st.selectbox("Baie de départ", liste_instances(), format_func=libelle,
+                                        label_visibility="collapsed")
+            baie, H = M.lire_instance(instance)
+            nb_conteneurs = sum(len(p) for p in baie)
+            with c1:
+                st.markdown(f'<p class="aide"><b>{nb_conteneurs} conteneurs</b> · {H} niveaux × {len(baie)} piles. '
+                            f'Une baie réelle de Caserta, Schwarze et Voß.</p>', unsafe_allow_html=True)
+            with c2:
+                st.markdown('<p class="champ">Comparer la règle naïve à</p>', unsafe_allow_html=True)
+                methode = st.segmented_control("Comparer la règle naïve à", ["faisceau", "pilote", "minmax"],
+                                               default="faisceau", format_func=lambda m: NOMS[m],
+                                               selection_mode="single", key="methode_comparee",
+                                               label_visibility="collapsed") or "faisceau"
+                st.markdown(f'<p class="aide"><b>{NOMS[methode]}</b> : {DESCRIPTIONS[methode]}</p>',
+                            unsafe_allow_html=True)
+            with c3:
+                st.markdown('<p class="champ">Durée d\'un mouvement</p>', unsafe_allow_html=True)
+                duree = st.segmented_control("Durée d'un mouvement de grue (hypothèse)", [1, 2, 3], default=2,
+                                             format_func=lambda d: f"{d} min", selection_mode="single",
+                                             key="duree_mouvement",
+                                             label_visibility="collapsed") or 2  # si on désélectionne : retour à 2 min
+                st.markdown('<p class="aide"><b>Hypothèse</b>, pas une mesure : elle sert à traduire '
+                            'les remaniements en minutes.</p>', unsafe_allow_html=True)
 
-        baie, H = M.lire_instance(instance)
-        nb_conteneurs = sum(len(p) for p in baie)
         message = "Calcul en cours…"
         if nb_conteneurs >= 60 and methode in ("pilote", "faisceau"):
             message = "Calcul en cours… (grande baie : cela peut prendre quelques secondes)"
@@ -238,17 +271,37 @@ def page_demonstration():
         borne = M.borne_inferieure(baie)
         ref = reference_caserta(instance)
 
-        m1, m2, m3, m4 = st.columns(4)
-        m1.metric("Règle naïve · remaniements", n_naive)
-        m2.metric(f"{NOMS[methode]} · remaniements", n_methode,
-                  delta=f"{n_methode - n_naive} ({(n_methode - n_naive) * duree} min)",
-                  delta_color="inverse")
-        m3.metric("Borne inférieure · remaniements", borne,
-                  help="Au moins ce nombre de remaniements est obligatoire.")
-        m4.metric("Réf. Caserta · remaniements", "—" if ref is None else ref,
-                  help="Meilleur résultat publié par Caserta (une heuristique, pas forcément l'optimum).")
-        st.caption(f"Temps de calcul Python : règle naïve {t_naive:.2f} s, "
-                   f"{NOMS[methode].lower()} {t_methode:.2f} s (gardé en mémoire ensuite).")
+        gain = n_naive - n_methode
+        signe = "−" if gain > 0 else ("+" if gain < 0 else "")
+        pastilles_methode = [pastille(f"{signe}{abs(gain)} ({signe}{abs(gain) * duree} min de grue)", "ok" if gain > 0 else "mauvais")]
+        if n_naive:
+            pastilles_methode.append(pastille(f"{signe}{round(abs(gain) / n_naive * 100)} % vs règle naïve",
+                                              "ok" if gain > 0 else "mauvais"))
+        if ref is None:
+            pastille_ref = pastille("Référence non disponible", "neutre")
+        elif n_methode < ref:
+            pastille_ref = pastille(f"Mieux de {ref - n_methode} que la référence")
+        elif n_methode == ref:
+            pastille_ref = pastille(f"{NOMS[methode]} = référence")
+        else:
+            pastille_ref = pastille(f"{NOMS[methode]} : +{n_methode - ref} vs référence", "neutre")
+        st.markdown(
+            '<div class="kpis">'
+            + carte_chiffre("Règle naïve", n_naive, "melange", "#b3a3c6",
+                            [pastille(f"+{n_naive - borne} au-dessus de la borne", "neutre")],
+                            aide="Pose chaque conteneur déplacé sur la première pile libre.")
+            + carte_chiffre(NOMS[methode], n_methode, "eclair", "#EC5C93", pastilles_methode, vedette=True,
+                            aide=DESCRIPTIONS[methode])
+            + carte_chiffre("Borne inférieure", borne, "borne", "#9a6ce0",
+                            [pastille(f"{NOMS[methode]} : +{n_methode - borne}", "neutre")],
+                            aide="Au moins ce nombre de remaniements est obligatoire.")
+            + carte_chiffre("Référence Caserta", "—" if ref is None else ref, "livre", "#f4b24a", [pastille_ref],
+                            aide="Meilleur résultat publié par Caserta (une heuristique, pas forcément l'optimum).")
+            + "</div>",
+            unsafe_allow_html=True)
+        st.markdown(f'<p class="note-calcul">{ICONES["horloge"]}Temps de calcul Python : règle naïve {t_naive:.2f} s, '
+                    f'{NOMS[methode].lower()} {t_methode:.2f} s (gardé en mémoire ensuite).</p>',
+                    unsafe_allow_html=True)
 
     donnees = {
         "nom": instance,
@@ -388,11 +441,50 @@ def page_resultats():
 
 # ---------------------------------------------------------------- navigation
 
-onglet_demo, onglet_resultats = st.tabs(["Démonstration", "Résultats"])
+def page_projet():
+    res = lire_csv("resultats_finaux.csv")
+    tot = res.groupby("methode").agg(rem=("remaniements", "sum"), temps=("temps_calcul_s", "sum"))
+    evites = (1 - tot.loc["faisceau", "rem"] / tot.loc["naive", "rem"]) * 100
+    with st.container(key="page_projet"):
+        st.markdown(bloc(
+            '<section class="hero"><div class="kicker">Projet · IA sectorielle · M2 IAMD</div>',
+            '<h1>Problème de remaniement <em>de conteneurs</em></h1>',
+            '<p class="lede">Dans un parc à conteneurs, les conteneurs sont empilés en piles et doivent sortir dans un ordre ',
+            'précis. Quand le prochain à sortir est sous un autre, la grue doit déplacer celui qui bloque : c\'est un ',
+            '<b>remaniement</b>. Notre projet cherche des méthodes qui en font le moins possible, donc qui font ',
+            'travailler la grue le moins longtemps.</p></section>'), unsafe_allow_html=True)
+        st.markdown(
+            '<div class="kpis">'
+            + carte_chiffre("Instances testées", res["instance"].nunique(), "conteneurs", "#9a6ce0", unite="baies de Caserta")
+            + carte_chiffre("Classes de baies", res["instance"].str.rsplit("-", n=1).str[0].nunique(), "colonnes",
+                            "#b3a3c6", unite="classes (niveaux - piles)")
+            + carte_chiffre("Remaniements évités", f"{evites:.1f} %".replace(".", ","), "eclair", "#EC5C93",
+                            [pastille("Faisceau, par rapport à la règle naïve")], vedette=True, unite="sur les 240 instances")
+            + carte_chiffre("Temps de calcul du faisceau", f"{tot.loc['faisceau', 'temps']:.0f} s", "horloge", "#f4b24a",
+                            unite="pour les 240 instances")
+            + "</div>", unsafe_allow_html=True)
+        st.markdown('<p class="sous-titre">Les méthodes comparées</p>', unsafe_allow_html=True)
+        st.markdown('<div class="methodes">' + "".join(
+            f'<div class="methode{" fin" if m == "faisceau" else ""}"><b>{NOMS[m]}</b><span>{DESCRIPTIONS[m]}</span></div>'
+            for m in ORDRE_METHODES) + "</div>", unsafe_allow_html=True)
+        st.markdown('<p class="sous-titre">L\'équipe · Groupe 1</p>', unsafe_allow_html=True)
+        st.markdown('<div class="equipe">' + "".join(
+            f'<div class="membre"><i>{n[0]}</i>{n}</div>' for n in ["Mako", "Fatouma", "Kadiga", "Madina"])
+            + "</div>", unsafe_allow_html=True)
+        st.caption("Les chiffres de cette page viennent de results/resultats_finaux.csv. "
+                   "Pour voir la grue travailler, ouvre l'onglet « Démonstration ».")
+
+
+ONGLETS = [":material/home: Projet BRP", ":material/precision_manufacturing: Démonstration",
+           ":material/bar_chart: Résultats"]
+onglet_projet, onglet_demo, onglet_resultats = st.tabs(ONGLETS, default=ONGLETS[1])
+with onglet_projet:
+    page_projet()
 with onglet_demo:
     page_demonstration()
 with onglet_resultats:
-    page_resultats()
+    with st.container(key="page_resultats"):
+        page_resultats()
 
 st.markdown(
     f"<p style='font-size:12px;color:#b3a3c6;text-align:center;margin-top:1.5rem'>"
