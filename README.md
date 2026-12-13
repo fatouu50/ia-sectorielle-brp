@@ -14,7 +14,7 @@ Le **Block Relocation Problem (BRP)**, aussi appelé Container Relocation Proble
 | --- | --- |
 | 1. Socle | Heuristiques sur toutes les classes d'instances de référence, comparées à la référence publiée et à la borne inférieure |
 | 2. Approfondissement | Méthode exacte sur les petites instances, borne inférieure améliorée, heuristiques de la littérature, métaheuristique |
-| 3. Intelligence artificielle | Apprentissage d'une règle de remaniement à partir des décisions des meilleures méthodes |
+| 3. Intelligence artificielle (bonus) | Apprentissage d'une règle de remaniement à partir des décisions des meilleures méthodes, si le temps le permet |
 | 4. Valorisation | Application de démonstration (Streamlit) et traduction des résultats en temps de grue |
 
 ## Équipe
@@ -25,6 +25,19 @@ Le **Block Relocation Problem (BRP)**, aussi appelé Container Relocation Proble
 | Kadiga Ali | [@Kadiga-ali](https://github.com/Kadiga-ali) |
 | Madina Ali | [@madina-ali09](https://github.com/madina-ali09) |
 | Mako Mohamed Aden | [@Mani26368](https://github.com/Mani26368) |
+
+## Répartition de la soutenance
+
+| Ordre | Partie | Présentée par |
+| --- | --- | --- |
+| 1 | Ouverture, problématique et besoin métier | Mako |
+| 2 | Données, état de l'art, notions importantes et instances | Madina |
+| 3 | Choix des instances, méthodes simples (naïve, min-max) et résultats | Fatouma |
+| 4 | Méthodes avancées (randomisation, pilote, faisceau) | Kadiga |
+| 5 | Gain en temps de grue | Mako |
+| 6 | Démonstration | Madina |
+
+Chaque membre présente sa partie et prépare ses slides. Les livrables à déposer sur Classroom sont les slides et un notebook unique pour le groupe.
 
 ## Données
 
@@ -107,86 +120,67 @@ streamlit run app/app_brp.py
 
 ## Avancement
 
-### Phase 0 – Mise en place
-- [x] Dépôt GitHub et structure des dossiers
+### Mise en place
+- [x] Dépôt GitHub, structure des dossiers et branche `main` protégée (pull request et vérifications automatiques obligatoires)
 - [x] Instances de Caserta et résultats de référence
 - [x] Accès au dépôt pour les quatre membres
-- [ ] Environnement Python et dépendances
-- [ ] Organisation du code en modules dans `src/`
-- [ ] Tests automatiques (`pytest`)
-- [ ] Issues GitHub pour toutes les phases
+- [x] Environnement Python et dépendances (`requirements.txt`)
+- [x] Code commun en modules dans `src/`
+- [x] Tests automatiques (`pytest`) lancés sur chaque pull request
 
-### Phase 1 – Documentation et état de l'art
-- [x] Espace de documentation de l'équipe (sujet, problème, données, méthodes, littérature, plan)
+### Partie 1 – Ouverture, problématique et besoin métier (Mako)
+- [x] Besoin métier : qui a le problème, ce que coûte un remaniement
+- [ ] Slides de la partie 1
+
+### Partie 2 – Données, état de l'art et notions (Madina)
+- [x] Espace de documentation de l'équipe (sujet, problème, données, méthodes, littérature)
 - [x] Fiche de lecture de la thèse de N. Kassabian (2022)
-- [ ] Fiches de lecture des articles prioritaires
-- [ ] Synthèse de l'état de l'art (chapitre 2 du rapport)
-- [ ] Questions de cadrage posées à l'enseignante
+- [ ] État de l'art et notions importantes
+- [ ] Présentation des données et des instances
+- [ ] Slides de la partie 2
 
-### Phase 2 – Données
-- [ ] Lecture des fichiers d'instances
-- [ ] Vérification de la cohérence des fichiers
-- [ ] Statistiques par classe d'instances
-- [ ] Visualisation d'une baie
-- [ ] Rattachement des résultats de référence
-- [ ] Choix des classes étudiées
+### Partie 3 – Choix des instances, méthodes simples et résultats (Fatouma)
+- [x] Inventaire des 22 classes d'instances
+- [x] Choix des 240 grandes instances et justification (`results/instances_choisies.csv`)
+- [x] Lecture et dessin d'une baie
+- [x] Borne inférieure et simulateur
+- [x] Règle naïve et règle min-max
+- [x] Résultats sur les 240 instances et comparaison à la référence de Caserta
+- [x] Notebook `grandes_instances_methodes_simples.ipynb`
+- [x] Slides de la partie 3 (`rapport/BRP_choix_instances_methodes_simples.pptx`)
 
-### Phase 3 – Outils de base
-- [ ] Simulateur (version restreinte)
-- [ ] Vérificateur de solutions
-- [ ] Borne inférieure simple et borne améliorée
-- [ ] Mesure des temps de calcul
-- [ ] Tableau de comparaison automatique
-- [ ] Tests des outils
+### Partie 4 – Méthodes avancées (Kadiga)
+- [x] Min-max randomisé, méthode pilote et recherche en faisceau
+- [x] Comparaison des 5 méthodes à la référence de Caserta
+- [ ] Appropriation des méthodes et des résultats
+- [ ] Slides de la partie 4
 
-### Phase 4 – Heuristiques constructives
-- [x] Règle naïve
-- [x] Règle min-max
-- [ ] Lowest Position
-- [ ] Reshuffle Index
-- [ ] ENAR (Kim et Hong, 2006)
-- [ ] Étude des règles de départage
-- [ ] Comparaison sur toutes les classes
+### Partie 5 – Gain en temps de grue (Mako)
+- [x] Traduction des remaniements évités en temps de grue (hypothèses de 1, 2 et 3 minutes)
+- [ ] Slides de la partie 5
 
-### Phase 5 – Méthodes avancées
-- [x] Min-max randomisé
-- [x] Méthode pilote
-- [x] Recherche en faisceau (beam search)
-- [ ] Métaheuristique
-- [ ] Méthode exacte sur les petites classes
-- [ ] Écart des heuristiques à l'optimum
-
-### Phase 6 – Intelligence artificielle
-- [ ] Génération du jeu d'apprentissage
-- [ ] Variables décrivant les piles candidates
-- [ ] Entraînement du modèle
-- [ ] Intégration du modèle comme règle de remaniement
-- [ ] Comparaison et test de généralisation
-- [ ] Interprétation du modèle
-
-### Phase 7 – Expérimentation et analyse
-- [ ] Protocole expérimental
-- [ ] Exécution de toutes les méthodes
-- [ ] Indicateurs : remaniements, écarts, temps
-- [ ] Tests statistiques
-- [ ] Analyse de sensibilité et passage à l'échelle
-- [ ] Figures finales
-
-### Phase 8 – Valorisation
+### Partie 6 – Démonstration (Madina)
 - [x] Application Streamlit
-- [x] Traduction des remaniements en temps de grue
-- [ ] Lien avec le stockage à l'arrivée
+- [x] Page animée autonome (plan B sans Python)
+- [ ] Captures d'écran de secours
+- [ ] Déroulé de la démonstration
 
-### Phase 9 – Livrables
-- [ ] Code nettoyé et notebook final reproductible
-- [ ] Rapport
-- [ ] Support de soutenance
-- [ ] Répétitions de la soutenance
+### Livrables
+- [ ] Dates de passage et de dépôt sur Classroom (à demander à l'enseignante)
+- [ ] Notebook unique du groupe
+- [ ] Support de soutenance complet
+- [ ] Répétition de l'oral
+
+### Bonus, si le temps le permet
+- [ ] Règle de remaniement apprise par apprentissage automatique
+- [ ] Méthode exacte sur les petites classes
+- [ ] Heuristiques de la littérature (Lowest Position, Reshuffle Index, ENAR)
 
 ## Organisation du travail
 
 - Chaque tâche fait l'objet d'une issue GitHub assignée à un membre.
-- Chaque membre travaille sur sa propre branche et ouvre une pull request, relue par un autre membre avant fusion.
+- Chaque membre travaille sur sa propre branche (`fatouma`, `kadiga`, `madina`, `mako`) et ouvre une pull request vers `main`.
+- Une pull request ne peut être fusionnée que si les vérifications automatiques passent (analyse du code, tests, données intactes).
 - Une tâche terminée est cochée dans ce README et son issue est fermée.
 - Les fichiers de `data/` ne sont jamais modifiés.
 - Tous les résultats sont produits par le code du dépôt.
