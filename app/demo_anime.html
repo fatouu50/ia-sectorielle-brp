@@ -400,7 +400,7 @@ function charger(){
 }
 function aTermine(){
   if(!(A.done&&B.done)||!courant)return;
-  setEtat('fini');
+  setEtat('fini');setGo('Rejouer');
   const c=courant,evites=c.mA-c.mB;
   const pct=c.mA?Math.round(evites/c.mA*100):0;
   $('tiles').innerHTML='<div><small>Mouvements évités</small><b id="t1">0</b></div><div class="ok"><small>Minutes de grue économisées</small><b id="t2">0</b></div><div><small>Remaniements en moins</small><b id="t3">0</b></div>';
