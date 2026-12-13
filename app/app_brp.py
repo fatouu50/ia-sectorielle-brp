@@ -56,17 +56,17 @@ COULEURS = {
     "Min-max": "#9a6ce0",
     "Min-max randomisé": "#f4b24a",
     "Pilote": "#4cd08a",
-    "Faisceau": "#e0364f",
+    "Faisceau": "#C2185B",
 }
 ORDRE_CLASSES = ["6-6", "5-8", "5-10", "6-10", "10-6", "10-10"]
 
 st.set_page_config(page_title="BRP – la grue du parc", layout="wide", initial_sidebar_state="collapsed")
 
 # Mise en page : pas de barre latérale, marges réduites, polices de demo/index.html
-# (Fraunces pour les titres, Inter pour le texte, chargées depuis Google Fonts).
+# (une seule police, Inter, chargée depuis Google Fonts ; titres en gras).
 STYLE = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"],
 [data-testid="stExpandSidebarButton"], [data-testid="stSidebarNav"] {display: none !important;}
 [data-testid="stHeader"] {display: none !important;}
@@ -77,11 +77,26 @@ STYLE = """
 html, body, .stApp, .stMarkdown, .stCaption, label, input, textarea, button, table,
 [data-testid="stMetricLabel"], [data-testid="stMetricDelta"], [data-baseweb="select"],
 [data-baseweb="tab"], [data-testid="stWidgetLabel"] {font-family: 'Inter', system-ui, sans-serif;}
-h1, h2, h3, h4, [data-testid="stMetricValue"] {font-family: 'Fraunces', Georgia, serif !important; font-weight: 600 !important;}
+h1, h2, h3, h4 {font-family: 'Inter', system-ui, sans-serif !important; font-weight: 700 !important;}
 [data-testid="stMetricValue"] {font-size: 2.1rem;}
 [data-testid="stMetricLabel"] p {white-space: normal !important; overflow: visible !important; text-overflow: clip !important;}
-.titre-demo {font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 1.45rem; margin: 0 0 .1rem;}
-.st-key-entete_demo {max-width: 1088px; margin: 0 auto;}
+.titre-demo {font-family: 'Inter', system-ui, sans-serif; font-weight: 700; font-size: 1.45rem; margin: 0 0 .1rem;}
+.st-key-entete_demo {max-width: 1328px; margin: 0 auto;}
+/* Chiffres : grand nombre, « remaniements » en petit dessous, rien n'est coupé. */
+.kpis {display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 18px; margin: .3rem 0 .2rem;}
+.kpi-nom {font-size: .9rem; font-weight: 600; color: #f3ecfa;}
+.kpi-val {font-size: 2.7rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums;}
+.kpi-unite {font-size: .75rem; color: #b3a3c6; margin-top: 1px;}
+.pastille {display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 12px;
+    background: rgba(76, 208, 138, .18); color: #4cd08a; font-size: .8rem; font-weight: 600; white-space: normal;}
+.pastille.mauvais {background: rgba(194, 24, 91, .22); color: #f3a6c4;}
+/* Boutons collés « 1 min | 2 min | 3 min » : le choisi est rempli en violet du projet. */
+[data-testid="stButtonGroup"] button[aria-checked="true"] {
+    background: #4A1060 !important; border-color: #C2185B !important; color: #ffffff !important; font-weight: 700;}
+[data-testid="stButtonGroup"] button[aria-checked="true"] * {color: #ffffff !important;}
+/* Onglets : le nom du projet à côté. */
+[role="tablist"]::before {content: "Projet BRP"; align-self: center; margin-right: 18px;
+    font-weight: 700; color: #f3ecfa; padding: 2px 10px; border-radius: 6px; background: #4A1060;}
 .intro-demo {color: #b3a3c6; font-size: .92rem; margin: 0 0 .4rem; max-width: 900px;}
 </style>
 """
@@ -116,15 +131,15 @@ st.markdown(f"""
 .barre-haut {{
     position: fixed; top: 0; left: 0; right: 0; z-index: 999990;
     display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px 18px;
-    padding: 10px 20px; background: #241838; border-bottom: 1px solid #3a2a54;
+    padding: 10px 20px; background: #4A1060; border-bottom: 2px solid #C2185B;
     font-family: 'Inter', system-ui, sans-serif; font-size: 13.5px; color: #f3ecfa;
 }}
-.barre-haut .gauche {{font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 15px;}}
-.barre-haut .centre {{color: #b3a3c6; text-align: center;}}
+.barre-haut .gauche {{font-weight: 700; font-size: 15px;}}
+.barre-haut .centre {{color: #e3d3ee; text-align: center;}}
 .barre-haut .droite {{text-align: right;}}
 .barre-haut a {{color: #f3ecfa; font-size: 12px; margin-left: 12px; padding: 2px 8px;
-    border: 1px solid #3a2a54; border-radius: 6px; text-decoration: none; white-space: nowrap;}}
-.barre-haut a:hover {{border-color: #e0364f;}}
+    border: 1px solid #C2185B; border-radius: 6px; text-decoration: none; white-space: nowrap;}}
+.barre-haut a:hover {{background: #C2185B;}}
 [data-testid="stMainBlockContainer"], .block-container {{padding-top: 0.6rem !important;}}
 [data-testid="stMetricDelta"], [data-testid="stMetricDelta"] div, [data-testid="stMetricDelta"] p {{white-space: normal !important; overflow: visible !important; text-overflow: clip !important; max-width: none !important; height: auto !important;}}
 @media (max-width: 800px) {{
@@ -132,6 +147,9 @@ st.markdown(f"""
     .barre-haut .gauche {{grid-column: 1 / 3;}}
     .barre-haut .centre {{text-align: left;}}
     [data-testid="stMainBlockContainer"], .block-container {{padding-top: 2rem !important;}}
+}}
+@media (max-width: 520px) {{
+    [data-testid="stMainBlockContainer"], .block-container {{padding-top: 3.6rem !important;}}
 }}
 </style>
 <div class="barre-haut">
@@ -204,6 +222,18 @@ def lire_csv(nom):
 
 # ---------------------------------------------------------------- page Démonstration
 
+def carte_chiffre(nom, valeur, pastille=None, bon=True, aide=None):
+    """Une carte : nom de la méthode, grand chiffre, « remaniements » en petit, pastille du gain."""
+    titre = f' title="{aide}"' if aide else ""
+    marque = " ⓘ" if aide else ""
+    pastille_html = ""
+    if pastille:
+        pastille_html = f'<div class="pastille{"" if bon else " mauvais"}">{pastille}</div>'
+    return (f'<div class="kpi"><div class="kpi-nom"{titre}>{nom}{marque}</div>'
+            f'<div class="kpi-val">{valeur}</div><div class="kpi-unite">remaniements</div>'
+            f'{pastille_html}</div>')
+
+
 def page_demonstration():
     # Haut de page centré sur la même largeur que la page animée (comme demo/index.html).
     with st.container(key="entete_demo"):
@@ -219,8 +249,9 @@ def page_demonstration():
         instance = c1.selectbox("Baie de départ", liste_instances(), format_func=libelle)
         methode = c2.selectbox("Comparer la règle naïve à", ["faisceau", "pilote", "minmax"],
                                format_func=lambda m: NOMS[m])
-        duree = c3.radio("Durée d'un mouvement de grue (hypothèse)", [1, 2, 3], index=1,
-                         format_func=lambda d: f"{d} min", horizontal=True)
+        duree = c3.segmented_control("Durée d'un mouvement de grue (hypothèse)", [1, 2, 3], default=2,
+                                     format_func=lambda d: f"{d} min", selection_mode="single",
+                                     key="duree_mouvement") or 2  # si on désélectionne : retour à 2 min
         st.caption("La durée d'un mouvement de grue n'est pas une mesure : c'est une hypothèse, "
                    "pour traduire les remaniements en minutes.")
 
@@ -238,15 +269,19 @@ def page_demonstration():
         borne = M.borne_inferieure(baie)
         ref = reference_caserta(instance)
 
-        m1, m2, m3, m4 = st.columns(4)
-        m1.metric("Règle naïve · remaniements", n_naive)
-        m2.metric(f"{NOMS[methode]} · remaniements", n_methode,
-                  delta=f"{n_methode - n_naive} ({(n_methode - n_naive) * duree} min)",
-                  delta_color="inverse")
-        m3.metric("Borne inférieure · remaniements", borne,
-                  help="Au moins ce nombre de remaniements est obligatoire.")
-        m4.metric("Réf. Caserta · remaniements", "—" if ref is None else ref,
-                  help="Meilleur résultat publié par Caserta (une heuristique, pas forcément l'optimum).")
+        gain = n_naive - n_methode
+        signe = "−" if gain > 0 else ("+" if gain < 0 else "")
+        pastille = f"{signe}{abs(gain)} ({signe}{abs(gain) * duree} min de grue)"
+        st.markdown(
+            '<div class="kpis">'
+            + carte_chiffre("Règle naïve", n_naive)
+            + carte_chiffre(NOMS[methode], n_methode, pastille=pastille, bon=gain > 0)
+            + carte_chiffre("Borne inférieure", borne,
+                            aide="Au moins ce nombre de remaniements est obligatoire.")
+            + carte_chiffre("Réf. Caserta", "—" if ref is None else ref,
+                            aide="Meilleur résultat publié par Caserta (une heuristique, pas forcément l'optimum).")
+            + "</div>",
+            unsafe_allow_html=True)
         st.caption(f"Temps de calcul Python : règle naïve {t_naive:.2f} s, "
                    f"{NOMS[methode].lower()} {t_methode:.2f} s (gardé en mémoire ensuite).")
 
