@@ -94,13 +94,22 @@ Format du tableau de résultats : `instance,methode,remaniements,temps_calcul_s`
 contient les 240 instances choisies et les cinq méthodes (naïve, min-max,
 randomisation, pilote, faisceau).
 
-Notebooks (à lancer depuis le dossier `notebooks/`) :
+Notebook final du groupe (livrable Classroom) :
+- `notebook_final_groupe1.ipynb` : toute la démarche, du problème métier au gain en temps de grue. Sa première cellule clone le dépôt ; il s'exécute de bout en bout sans erreur, sur Classroom comme en local.
+
+Notebooks de travail (à lancer depuis le dossier `notebooks/`) :
 - `grandes_instances_methodes_simples.ipynb` : choix des grandes instances, règles naïve et min-max ;
 - `methodes_avancees.ipynb` : méthodes avancées (randomisation, pilote, faisceau), résultats sur les 240 instances et temps de calcul (lit `results/resultats_finaux.csv`, ne relance pas les 240 instances) ;
 - `gain_temps_grue.ipynb` : traduction des remaniements évités en temps de grue.
 
 La durée d'un mouvement de grue (2 minutes, avec 1 et 3 minutes pour comparer)
 est une **hypothèse**, pas une mesure.
+
+## Livrables
+
+- `notebooks/notebook_final_groupe1.ipynb` : notebook unique du groupe ;
+- `rapport/BRP_Rapport_Groupe1.pdf` : rapport final (version modifiable : `rapport/BRP_Rapport_Groupe1.docx`) ;
+- `rapport/BRP_Soutenance_Groupe1.pptx` : support de soutenance.
 
 ## Démonstration
 
@@ -126,7 +135,8 @@ streamlit run app/app_brp.py
 - [x] Accès au dépôt pour les quatre membres
 - [x] Environnement Python et dépendances (`requirements.txt`)
 - [x] Code commun en modules dans `src/`
-- [x] Tests automatiques (`pytest`) lancés sur chaque pull request
+- [x] Tests automatiques (`pytest`, 153 tests) lancés sur chaque pull request
+- [x] Notebook final du groupe et rapport final
 
 ### Partie 1 – Ouverture, problématique et besoin métier (Mako)
 - [x] Besoin métier : qui a le problème, ce que coûte un remaniement
@@ -147,7 +157,7 @@ streamlit run app/app_brp.py
 - [x] Règle naïve et règle min-max
 - [x] Résultats sur les 240 instances et comparaison à la référence de Caserta
 - [x] Notebook `grandes_instances_methodes_simples.ipynb`
-- [x] Slides de la partie 3 (`rapport/BRP_choix_instances_methodes_simples.pptx`)
+- [x] Slides de la partie 3 (`rapport/BRP_partie3_Fatouma.pptx`)
 
 ### Partie 4 – Méthodes avancées (Kadiga)
 - [x] Min-max randomisé, méthode pilote et recherche en faisceau
