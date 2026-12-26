@@ -140,14 +140,14 @@ streamlit run app/app_brp.py
 
 ### Partie 1 – Ouverture, problématique et besoin métier (Mako)
 - [x] Besoin métier : qui a le problème, ce que coûte un remaniement
-- [ ] Slides de la partie 1
+- [x] Slides de la partie 1
 
 ### Partie 2 – Données, état de l'art et notions (Madina)
 - [x] Espace de documentation de l'équipe (sujet, problème, données, méthodes, littérature)
 - [x] Fiche de lecture de la thèse de N. Kassabian (2022)
-- [ ] État de l'art et notions importantes
-- [ ] Présentation des données et des instances
-- [ ] Slides de la partie 2
+- [x] État de l'art et notions importantes
+- [x] Présentation des données et des instances
+- [x] Slides de la partie 2
 
 ### Partie 3 – Choix des instances, méthodes simples et résultats (Fatouma)
 - [x] Inventaire des 22 classes d'instances
@@ -157,29 +157,24 @@ streamlit run app/app_brp.py
 - [x] Règle naïve et règle min-max
 - [x] Résultats sur les 240 instances et comparaison à la référence de Caserta
 - [x] Notebook `grandes_instances_methodes_simples.ipynb`
-- [x] Slides de la partie 3 (`rapport/BRP_partie3_Fatouma.pptx`)
+- [x] Slides de la partie 3
 
 ### Partie 4 – Méthodes avancées (Kadiga)
 - [x] Min-max randomisé, méthode pilote et recherche en faisceau
 - [x] Comparaison des 5 méthodes à la référence de Caserta
-- [ ] Appropriation des méthodes et des résultats
-- [ ] Slides de la partie 4
+- [x] Slides de la partie 4
 
 ### Partie 5 – Gain en temps de grue (Mako)
 - [x] Traduction des remaniements évités en temps de grue (hypothèses de 1, 2 et 3 minutes)
-- [ ] Slides de la partie 5
+- [x] Slides de la partie 5
 
 ### Partie 6 – Démonstration (Madina)
 - [x] Application Streamlit
 - [x] Page animée autonome (plan B sans Python)
-- [ ] Captures d'écran de secours
-- [ ] Déroulé de la démonstration
 
 ### Livrables
-- [ ] Dates de passage et de dépôt sur Classroom (à demander à l'enseignante)
-- [ ] Notebook unique du groupe
-- [ ] Support de soutenance complet
-- [ ] Répétition de l'oral
+- [x] Notebook unique du groupe
+- [x] Support de soutenance complet
 
 ### Bonus, si le temps le permet
 - [ ] Règle de remaniement apprise par apprentissage automatique
